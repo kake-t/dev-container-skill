@@ -1,0 +1,30 @@
+# Worktreeの配置とGit管理
+
+## 配置と自動作成
+
+メインリポジトリは `/workspace`、Worktreeの親は `/workspace/.worktree` とする。Composeのプロジェクト専用 `worktrees` Named Volumeをこの親にマウントし、非rootユーザーが書き込めるようにする。メインリポジトリの `.git` はソースのBind Mountで永続化される。両方を保持し、コンテナ再作成時も絶対パスを維持する。既存の `.worktree` にデータがある場合はVolumeで隠さず、既存構成との調整を確認する。
+
+選択したClaude Code・Codex CLI・MulmoTerminalの公式仕様を調査し、作業開始時のWorktree作成と作業ディレクトリ切替を、対応する設定・hook・起動方法で構成する。管理用シェルスクリプトは生成しない。存在しないオプションや共通の設定キーを捏造しない。直接CLIを使う経路も対象とし、一方のツールの設定で他方まで対応済みとは扱わない。利用できる仕組みでは自動化できない場合は、その経路を未対応として報告し、指示ファイルだけで自動化済みとしない。
+
+生成先のAGENTS.mdとCLAUDE.mdに、既存記述を保持して次の運用指示を追記する。この追記は本スキルの構築範囲とし、矛盾する既存指示がある場合のみ調整を確認する。
+
+- 実装開始前にメインリポジトリを特定し、既存のWorktree内ならそれを再利用する。
+- メインで開始した作業は、一意なブランチと `<メインルート>/.worktree/<一意な作業名>` を `git worktree add` で作り、そのディレクトリへ移ってから変更する。基点は依頼・既存運用に従い、未コミット変更を自動移動しない。
+- `.worktree` 内で `git init` せず、Worktreeの作成をcloneやフォルダコピーで代用しない。別作業のブランチ・ファイルを変更しない。
+- 削除・マージはユーザーの指示に従う。
+
+## Git管理の混在防止
+
+- メインの `.gitignore` に `/.worktree/` を追加する。既存の追跡済みファイルがあれば勝手に追跡解除せず、競合を報告する。
+- 新規WorktreeのHEADに除外設定がまだ含まれない場合も考慮し、共通Gitディレクトリの `info/exclude` に `/.worktree/` を重複なく追加する。`git rev-parse --git-common-dir` で場所を確認し、`.git` がディレクトリと決めつけない。
+- 既存プロジェクト自体がlinked worktreeの場合は、共通Gitディレクトリと参照先がコンテナから到達可能か確認する。対象外プロジェクトのマウントで解決せず、未解決なら構築を検証完了としない。
+- GitのHEADとindexはWorktreeごとに分かれるが、ブランチ・履歴・オブジェクトは共有される。独立したリポジトリとは説明しない。
+- コンテナのWorktreeはコンテナ内で管理する。ホストとは絶対パスが異なり、Named Volume内の作業ファイルもホストの `.worktree` から直接見えるとは限らない。ホスト側での `git worktree prune` や削除を通常手順に含めない。必要に応じてコンテナ内から `git worktree lock --reason ...` で保護し、正規の削除前にunlockする。READMEにこの制約と、`compose exec dev git -C /workspace worktree list` による確認方法を記載する。
+
+## 構築時の検証
+
+初回認証不要の範囲で、一時ブランチ・Worktreeを使い、配置先、専用ブランチ、メインと別のHEAD/index、メインの `git status` にWorktree内の変更が現れないことを確認する。`git check-ignore` と `git worktree list --porcelain` も確認する。コンテナ再作成後にファイル保持だけでなくWorktree側のGit操作ができることを確認する。検証用に自分で作った変更・Worktree・ブランチだけを後始末し、既存の作業には触れない。
+
+CLIごとの自動作成経路と既存Worktree再利用も検証する。認証が必要で実施できない場合はその項目を未検証とし、静的な設定確認と分けて報告する。
+
+Git仕様の参照先：[git-worktree](https://git-scm.com/docs/git-worktree)。ツール固有の起動設定は生成時に公式仕様で確認する。

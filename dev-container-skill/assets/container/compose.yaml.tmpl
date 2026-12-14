@@ -28,7 +28,7 @@ services:
         target: @@MULMOTERMINAL_STATE_DIRECTORY@@
       - type: volume
         source: worktrees
-        target: @@WORKTREE_DIRECTORY@@
+        target: /workspace/.worktree
       # Add separate persistence mounts if a tool also writes outside these paths.
       # Add requested host settings as individual read-only bind mounts only.
 

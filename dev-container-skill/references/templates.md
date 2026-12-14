@@ -20,7 +20,8 @@
 - `PERSISTENCE_DIRECTORY_INSTRUCTIONS`：各マウント先をビルド時に作り `node` 所有にする命令。保存先が別ディレクトリ・単独ファイルにも分かれるツールは、その永続化も構成に加える。ホーム全体をVolumeにすると導入済みツールや共有設定を隠すため、安易にまとめない。
 - `MULMOTERMINAL_COMMAND_JSON`：確認済みの起動コマンドをJSON配列で挿入する。ホストから到達できるコンテナ内待受を設定する。
 - `MULMOTERMINAL_CONTAINER_PORT`：その起動設定に対応したポート。
-- `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`、`WORKTREE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。上書き関係のあるマウントを避ける。Worktreeの設定もこの配置に合わせる。
+- `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。上書き関係のあるマウントを避ける。
+- Worktreeのマウント先は `/workspace/.worktree` に固定する。[worktrees.md](worktrees.md) に従い、各CLIとMulmoTerminalの配置設定、Git除外、メタデータの整合、自動作成を構成する。
 - `PROJECT_NAME`：他プロジェクトと重複しない安定したCompose名。既存の値を維持する。`MULMOTERMINAL_HOST_PORT`：既存値または空き確認したポート。
 
 `@@名前@@` は生成時の置換箇所、`${名前:?...}` は残すComposeの実行時変数。既存.envはテンプレートで置き換えない。シェル・YAML・JSONごとの引用規則を守り、秘密値は挿入しない。

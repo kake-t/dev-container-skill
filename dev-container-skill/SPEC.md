@@ -192,14 +192,17 @@ MulmoTerminalおよび必要な開発サーバーのポートを管理する。
 
 ## 11. Git Worktree
 
-- Worktreeの作成・管理はMulmoTerminalに任せる。
-- SkillはWorktreeを利用できる環境の構築のみ担当する。
-- Worktreeはプロジェクト専用の永続化領域に保存する。
+- Claude Code・Codex CLIで実装作業を開始すると、作業専用のWorktreeとブランチを自動作成し、その中で作業する構成をSkillが生成する。MulmoTerminal経由と直接CLI利用の両方を対象とする。
+- 配置先はメインプロジェクト直下の `.worktree/<一意な作業名>` に統一する。既存Worktree内では再利用し、入れ子にしない。
+- Worktreeはプロジェクト専用のNamed Volumeを `/workspace/.worktree` にマウントして保存する。メインリポジトリのGitメタデータも保持し、再作成時のパスを固定する。
+- `.gitignore` と共通Gitディレクトリの `info/exclude` で `/.worktree/` を除外し、メインのGit管理に混入させない。追跡済みファイルや既存配置との競合は無断変更しない。
+- AGENTS.md・CLAUDE.mdの既存記述を保持してWorktree運用指示を追記する。自動作成は各ツールの公式対応機構で構成し、指示ファイルのみで自動化を保証したとは扱わない。未対応・未検証の経路は明示する。
+- 各WorktreeのHEAD・indexは分離し、ブランチ・履歴は共有する。ホストとコンテナのパス差を考慮し、ホストからの誤ったprune・削除を避ける運用をREADMEに記載する。
 - コンテナ再作成時もWorktreeを維持する。
 - 依存パッケージはWorktreeごとに管理する。
 - Worktreeの削除やブランチのマージはユーザーの指示に従う。
 
-具体的な配置場所はMulmoTerminalの公式仕様に基づいて決定する。
+各ツールの配置先設定・自動作成方法は生成時に公式仕様で確認する。配置、Git除外、専用ブランチ、自動作成・再利用、再作成後のGit操作を検証する。詳細は `references/worktrees.md` に従う。
 
 ## 12. VSCode連携
 
