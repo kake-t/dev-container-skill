@@ -1,0 +1,41 @@
+# .container/compose.yaml; keep this project name stable across rebuilds.
+name: ${COMPOSE_PROJECT_NAME:?Set a unique stable project name in .env}
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Containerfile
+    working_dir: /workspace
+    init: true
+    ports:
+      - "127.0.0.1:${MULMOTERMINAL_HOST_PORT:?Set host port}:@@MULMOTERMINAL_CONTAINER_PORT@@"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+      - type: volume
+        source: claude-state
+        target: @@CLAUDE_STATE_DIRECTORY@@
+      - type: volume
+        source: codex-state
+        target: @@CODEX_STATE_DIRECTORY@@
+      - type: volume
+        source: github-state
+        target: @@GITHUB_STATE_DIRECTORY@@
+      - type: volume
+        source: mulmoterminal-state
+        target: @@MULMOTERMINAL_STATE_DIRECTORY@@
+      - type: volume
+        source: worktrees
+        target: @@WORKTREE_DIRECTORY@@
+      # Add separate persistence mounts if a tool also writes outside these paths.
+      # Add requested host settings as individual read-only bind mounts only.
+
+# Compose scopes these volumes by COMPOSE_PROJECT_NAME. Do not add shared names.
+volumes:
+  claude-state:
+  codex-state:
+  github-state:
+  mulmoterminal-state:
+  worktrees:

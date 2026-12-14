@@ -1,0 +1,25 @@
+# Use an exact official Node.js Debian image tag (optionally with digest).
+FROM @@NODE_BASE_IMAGE@@
+
+USER root
+
+# Complete RUN/COPY instructions with verified, pinned installation methods.
+# Include Git, GitHub CLI, Claude Code, Codex CLI and MulmoTerminal.
+@@COMMON_TOOL_INSTALL_INSTRUCTIONS@@
+
+# Include only selected languages/tools; remove this block when unnecessary.
+@@LANGUAGE_TOOL_INSTALL_INSTRUCTIONS@@
+
+ENV HOME=/home/node
+@@VERIFIED_TOOL_ENV_INSTRUCTIONS@@
+
+# Prepare each verified volume target with node ownership before first mount.
+# Include any additional file locations needed for authentication persistence.
+@@PERSISTENCE_DIRECTORY_INSTRUCTIONS@@
+
+RUN mkdir -p /workspace && chown node:node /workspace
+WORKDIR /workspace
+USER node
+
+# JSON exec form, including verified bind address/port arguments if needed.
+CMD @@MULMOTERMINAL_COMMAND_JSON@@

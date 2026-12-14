@@ -316,9 +316,11 @@ Skillは設定ファイルの生成に加え、実際のイメージのビルド
 
 ### 16.2 Skill自体の構成
 
-SKILL.md、references、assetsなどの具体的な構成を決定する。
+SKILL.mdと、スキル側で実行する `scripts/preflight.mjs` を配置する。共通の設定ファイル探索、選択エンジンの利用確認、ホストの空きポート確認を依存パッケージなしで実行する。生成先プロジェクトに管理スクリプトを配置するものではない。補助スクリプトの動作は `node --test scripts/preflight.test.mjs` で検証する。
 
 Claude Code・Codex双方で利用できる形式を検討する。
+
+`assets/container/` にContainerfile・Compose・env・build ignoreのテンプレートを同梱し、`references/templates.md` に置換方法を置く。固定バージョン、導入命令、保存先、起動引数は生成時に公式仕様を確認して埋める。テンプレートは実行可能な検証済み構成としては扱わない。
 
 ### 16.3 コーディング規約
 

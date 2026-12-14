@@ -11,6 +11,18 @@ description: MulmoTerminal、Claude Code、Codex CLIを利用するプロジェ�
 
 ## 1. 対象調査と選択
 
+共通調査は同梱の `scripts/preflight.mjs` を実行し、実装を毎回読み込んだり同等コードを書き直したりしない。Node.js標準機能のみを使用する。`<skill>` はこのSKILL.mdの所在ディレクトリに置き換える。
+
+```sh
+node "<skill>/scripts/preflight.mjs" inspect "<project>" docker
+node "<skill>/scripts/preflight.mjs" ports
+node "<skill>/scripts/preflight.mjs" ports 3000 8080
+```
+
+`inspect` は設定ファイルのパス一覧と、指定エンジンのCLI・Compose・デーモンの利用可否を簡潔なJSONで返す。エンジン未選択なら第3引数を省略する。内容は出力しないため、見つかった指示・言語・バージョン設定のうち必要なファイルを別途読む。探索はルートから3階層下まで、最大10,000エントリで、依存・ビルドディレクトリとシンボリックリンクを除外する。`truncated` や `warnings` があれば必要な範囲を追加調査する。Gitの有無はルートの `.git` の目安であり、親リポジトリやWorktreeの構成は別途確認する。Rootlessの判定やCompose互換性の検証は含まない。
+
+`ports` は127.0.0.1へのbindで指定ポートを確認し、省略時はOSが選んだ空きポートを返す。ポートを公開するホスト側で実行する。既存.envの値は必要なキーだけ別途確認して維持する。空き確認は予約ではないため起動時の競合も確認する。ファイル保存や既存値の変更は行わない。Node.jsがホストで利用できない場合は、その導入を必須とせず同等の調査を利用可能なツールで行う。
+
 対象ディレクトリと既存の指示ファイルを確認し、新規・既存プロジェクトを判定する。既存の言語、ランタイム指定、ロックファイル、コンテナ設定、Linter・Formatter設定、Git構成を調査する。
 
 会話や既存設定で確定している事項は再質問しない。未確定の事項を確認する。
@@ -46,6 +58,8 @@ description: MulmoTerminal、Claude Code、Codex CLIを利用するプロジェ�
 
 ## 3. ファイル生成
 
+新規構成は同梱の `assets/container/` のContainerfile・Compose・env・build ignoreテンプレートを起点にする。この段階でのみ [references/templates.md](references/templates.md) を読み、確認済みの値で置換して必要な差分を加える。テンプレートの固定バージョン・導入方法・保存先は生成時に確定する。既存ファイルはコピーで上書きせず、必要な差分を適用する。
+
 コンテナ関連ファイルをプロジェクトの `.container/` に集約する。
 
 | ファイル | 用途 |
@@ -60,7 +74,7 @@ description: MulmoTerminal、Claude Code、Codex CLIを利用するプロジェ�
 | `.vscode/settings.json`、`.vscode/extensions.json` | VSCode連携を選択した場合の設定 |
 | `README.md` | 接続、認証、Composeでの操作方法 |
 
-ビルドコンテキストは原則 `.container/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。管理用シェルスクリプトは生成しない。
+ビルドコンテキストは原則 `.container/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
 
 新規プロジェクトはGitを初期化し、選択言語の必要な設定を作成する。空のsrcやtestsなど、今回の環境構築に不要なアプリ用ファイルは生成しない。
 
