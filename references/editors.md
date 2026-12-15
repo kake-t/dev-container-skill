@@ -22,6 +22,37 @@ VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方�
 
 `.vscode/`、`.zed/` をGit管理対象外にする。生成したJSONをパースし、エンジン設定・Compose参照・サービス名・非rootユーザーの整合を確認する。実際のエディタからの接続とフォーマットが未検証なら、その旨と再開手順を報告する。
 
+### Pythonの保存時import整理
+
+Pythonを選択した場合、選択したエディタのプロジェクト設定に以下をマージする。既存の言語設定やコードアクションは保持する。
+
+VSCodeの `.vscode/settings.json` では、明示的な保存時にRuffでimportを並べ替える。
+
+```json
+{
+  "[python]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit"
+    }
+  }
+}
+```
+
+Zedの `.zed/settings.json` では、Pythonの保存時フォーマットとRuffのimport整理を有効にする。
+
+```json
+{
+  "languages": {
+    "Python": {
+      "format_on_save": "on",
+      "code_actions_on_format": {
+        "source.organizeImports.ruff": true
+      }
+    }
+  }
+}
+```
+
 ## GUIからのGit Worktree作成
 
 コンテナへ接続したエディタでメインリポジトリ `/workspace` を開き、GUIから作成するWorktreeも `/workspace/.worktree/<一意な作業名>` に配置する。同じNamed Volumeを利用し、ホスト側や別コンテナへ作成しない。Worktree内から新しいWorktreeを作るときはメインリポジトリを開き直して操作し、`.worktree` を入れ子にしない。既存ブランチの二重checkoutを強制しない。
