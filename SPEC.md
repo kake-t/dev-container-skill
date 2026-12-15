@@ -228,6 +228,7 @@ MulmoTerminalおよび必要な開発サーバーのポートを管理する。
 - 各エディタのGUI作成・実保存先・登録パス・開き直しを検証する。VSCodeの初回保存先選択やGUI検証が未実施なら明記する。エージェントパネルや拡張独自の作成経路は別途確認する。
 - VSCodeまたはZedの選択時に共通の `.devcontainer/devcontainer.json` を生成する。
 - VSCodeには `.vscode/settings.json`、Zedには `.zed/settings.json` を生成し、選択言語に対応するコンテナ内の固定ツールと保存時フォーマットを設定する。両方の選択時は両方を生成する。
+- VSCodeの `.vscode/settings.json` にも `dev.containers.dockerPath` を設定し、Podman選択時は `"podman"`、Docker選択時は `"docker"` とする。既存の他の設定は保持する。
 - 指定していないエディタの設定ディレクトリや拡張設定は生成しない。エディタなしの場合はどちらも生成しない。全環境でJSON・JSONCの保存時整形にコンテナ内のBiomeを設定する。
 - 選択したエンジンとエディタに応じ、`.devcontainer/editor-settings/<vscode または zed>/settings.json` にホスト側設定の反映用ファイルを生成する。Docker＋Zedは `use_podman: false`、Podman＋Zedは `use_podman: true`、Docker＋VSCodeは `dev.containers.dockerPath: "docker"`、Podman＋VSCodeは `dev.containers.dockerPath: "podman"` とする。
 - ホストのユーザー設定に必要なエンジン選択キーのみをマージすることを、グローバル設定を変更しない方針の例外とする。既存の他のキー・コメントを保持し、競合する既存値は変更案を示して確認する。ホスト設定へアクセスできない場合も反映用ファイルを作成し、未反映のキーと適用先・手順を会話で案内する。プロジェクト側のファイル生成だけでホスト設定済みとは扱わない。

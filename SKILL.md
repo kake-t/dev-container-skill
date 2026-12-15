@@ -88,6 +88,8 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 ### 言語とエディタ設定
 
+VSCodeでPodmanを選択した場合は、プロジェクトの `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` をマージする。Dockerの場合は `"docker"` を設定する。
+
 VSCodeまたはZedを選択した場合は [references/editors.md](references/editors.md) に従い、共通のdevcontainer.json、選択したエディタのsettings.json、ホスト側エンジン設定を構成する。Zedも同じComposeサービスに接続する。エディタなしの場合はエディタ用ファイルを生成しない。ホストのグローバル設定変更は同資料に定めるエンジン選択キーのみを例外とし、その他の設定を変更しない。
 
 エディタのGUIから作成するGit Worktreeも、コンテナ内の `/workspace/.worktree/<一意な作業名>` に揃える。Zedはプロジェクト設定の `git.worktree_directory: ".worktree"`、VSCode標準GUIは初回の親フォルダ選択とその記憶を利用する。GUI作成はメインリポジトリから行い、入れ子を避ける。VSCodeに未対応の保存先設定キーを生成せず、初回選択と実際のGUI検証が未実施ならその旨を報告する。詳細は同資料の「GUIからのGit Worktree作成」に従う。

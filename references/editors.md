@@ -6,6 +6,8 @@ VSCode・Zedのいずれかを使う場合に読む。両方を選択できる�
 
 共通の `.devcontainer/devcontainer.json` を生成する。選択エディタの言語設定は `.vscode/settings.json` または `.zed/settings.json` に保存する。既存ファイルは必要なキーだけマージし、コメントと無関係の設定を保持する。
 
+VSCodeでPodmanを選択した場合は、プロジェクトの `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` を必ずマージする。Dockerの場合は同じキーを `"docker"` にする。`vscode-workspace-settings.json.tmpl` の `CONTAINER_ENGINE` を選択エンジンで置換し、言語設定・Worktree設定と併合する。ホストのユーザー設定や反映用ファイルへの設定だけで済ませない。
+
 VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方指定時のみ両方を生成する。ホスト設定の反映用ファイルとdevcontainer.jsonのcustomizationsも選択エディタだけを含める。エディタなしならこれらのエディタ用ファイルは生成しない。Biome本体とルートのbiome.jsonはエディタなしでも必須。
 
 ホスト側のエンジン選択は次の表に従う。同梱テンプレートから選択エディタの `.devcontainer/editor-settings/<editor>/settings.json` を生成する。このファイルは反映用であり、エディタが自動で読む場所ではない。
