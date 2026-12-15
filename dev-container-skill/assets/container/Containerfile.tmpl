@@ -4,7 +4,8 @@ FROM @@NODE_BASE_IMAGE@@
 USER root
 
 # Complete RUN/COPY instructions with verified, pinned installation methods.
-# Include Git, GitHub CLI, Claude Code, Codex CLI and MulmoTerminal.
+# Include Git, GitHub CLI, Claude Code, Codex CLI, MulmoTerminal and Biome.
+# Pin Biome in every environment for JSON formatting, including Python-only projects.
 @@COMMON_TOOL_INSTALL_INSTRUCTIONS@@
 
 # Include only selected languages/tools; remove this block when unnecessary.

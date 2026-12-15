@@ -25,16 +25,18 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 対象ディレクトリと既存の指示ファイルを確認し、新規・既存プロジェクトを判定する。既存の言語、ランタイム指定、ロックファイル、コンテナ設定、Linter・Formatter設定、Git構成を調査する。
 
-会話や既存設定で確定している事項は再質問しない。未確定の事項を確認する。
+会話や既存設定で確定している事項は再質問しない。未確定の事項をまとめて質問し、使用者の回答を待つ。
 
 - DockerまたはPodman。PodmanはRootlessを使用し、DockerもRootlessを推奨する。
 - 使用言語。複数選択可能。PythonはuvとRuff、JavaScript・TypeScriptはpnpmとBiomeを標準とし、パッケージマネージャーの変更や他言語の指定を受け付ける。
 - バージョンは最新安定版か個別指定かを原則一括で確認する。既存プロジェクトの指定を優先する。
-- VSCode連携の要否、開発サーバー用ポートの要否、手動指定ポート。
+- 使用エディタ（VSCode・Zed・両方・なし）、開発サーバー用ポートの要否、手動指定ポート。
+
+ホストOSと実行場所（Windowsネイティブ・WSL内など）も確認し、エディタとコンテナエンジンをどこから使うかを明らかにする。環境の選択が未回答の間は読み取り調査までにとどめ、コンテナ・エディタ設定ファイルの生成や変更、Git初期化、ホスト設定の反映、イメージのビルド、コンテナの作成・起動を行わない。回答が一部のみなら残る未確定事項を確認して待つ。経過時間やツールの検出結果を使用者の選択への同意とみなさず、推奨値を示す場合も採用の回答を待つ。使用者が明示的に自動選択を委ねた項目のみ、その委任範囲で決定して進める。
 
 ホストの実行環境とComposeが利用可能か確認する。不足する前提ツールは名前を挙げてインストールを案内する。ホストへのインストールや詳細なインストール手順の案内は行わない。生成可能な設定は作成し、実行できない検証を報告する。
 
-既存ファイルを無断で置き換えない。既存のバージョンや設定と要件が競合する場合は、具体的な競合と変更案を示して確認する。AGENTS.mdとCLAUDE.mdの既存記述を維持する。
+既存ファイルを無断で置き換えない。既存のバージョンや設定と要件が競合する場合は、具体的な競合と変更案を示して確認する。AGENTS.mdとCLAUDE.mdの既存記述を維持する。AGENTS.md・CLAUDE.mdはいずれも新規作成しない。
 
 ## 2. 構成前の技術確認
 
@@ -62,33 +64,45 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 コンテナ関連ファイルをプロジェクトの `.devcontainer/` に集約する。
 
+生成対象はコンテナ関連設定と、以下の関連設定だけに限定する。`.python-version`、`pyproject.toml`、`package.json`、新規ロックファイル、`README.md`、`plugins/`、アプリの雛形は生成しない。言語の選択はコンテナ内のツール導入を決めるもので、アプリプロジェクトの初期化を許可するものではない。既存のこれらのファイルは保持する。操作・接続・認証手順は会話で案内する。
+
+起動したツール自身による不要ディレクトリの作成も確認する。MulmoTerminal 16.0.0は起動時に `<cwd>/plugins/` を作成するため、プラグイン利用を依頼されていない標準構成では、実装で確認済みの `MULMOTERMINAL_SKIP_INSTALLED_PLUGINS=1` をサーバーの起動環境に設定してインストール済みプラグインの読込・監視を無効にする。別バージョンでは対応を確認し、未確認のキーを生成しない。既存pluginsを削除せず、利用中の構成への適用は影響を説明して確認する。
+
 | ファイル | 用途 |
 | --- | --- |
 | `.devcontainer/Containerfile` | 固定バージョンの導入、非rootユーザー、MulmoTerminalの起動 |
 | `.devcontainer/compose.yaml` | ビルド、Bind Mount、Named Volume、ポート公開 |
+| `.devcontainer/devcontainer.json` | VSCodeまたはZedを選択した場合に、同じComposeサービスへ接続する共通設定 |
 | `.devcontainer/.dockerignore` または `.devcontainer/.containerignore` | DockerまたはPodmanのビルド対象の除外 |
 | `.devcontainer/.env` | 確定したホスト側ポートなど、認証情報を含まないローカル設定 |
-| `.devcontainer/.env.example` | 共有可能な設定例 |
+| `.devcontainer/.env.example` | 設定キー一覧。値はすべて空欄（`KEY=`）とし、サンプル値やプレースホルダーも入れない |
 | `ruff.toml` | Python選択時のLinter・Formatter設定 |
-| `biome.json` | JavaScript・TypeScript選択時のLinter・Formatter設定 |
+| `biome.json` | 全環境で必須。JSON整形用。JavaScript・TypeScript選択時はそのLinter・Formatterにも使用 |
 | `.vscode/settings.json`、`.vscode/extensions.json` | VSCode連携を選択した場合の設定 |
-| `README.md` | 接続、認証、Composeでの操作方法 |
+| `.zed/settings.json` | Zedを選択した場合の言語・フォーマット設定 |
+| `.devcontainer/editor-settings/<vscode または zed>/settings.json` | 選択エンジンに対応するホスト側設定の反映用ファイル |
 
-ビルドコンテキストは原則 `.devcontainer/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
+ビルドコンテキストは原則 `.devcontainer/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。ただしJSON整形用のBiomeは全環境で導入する。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
 
-新規プロジェクトはGitを初期化し、選択言語の必要な設定を作成する。空のsrcやtestsなど、今回の環境構築に不要なアプリ用ファイルは生成しない。
+新規プロジェクトは必要なGit初期化とコンテナ関連設定の作成までとし、`uv init`・`npm init` 等のアプリ初期化は行わない。空のsrcやtestsなど、今回の環境構築に不要なアプリ用ファイルは生成しない。
 
 ### 言語とエディタ設定
 
+VSCodeまたはZedを選択した場合は [references/editors.md](references/editors.md) に従い、共通のdevcontainer.json、選択したエディタのsettings.json、ホスト側エンジン設定を構成する。Zedも同じComposeサービスに接続する。エディタなしの場合はエディタ用ファイルを生成しない。ホストのグローバル設定変更は同資料に定めるエンジン選択キーのみを例外とし、その他の設定を変更しない。
+
 Ruffの設定はルートのruff.tomlに置き、pyproject.tomlには追加しない。Biomeの設定はルートのbiome.jsonに置く。選択したツールのバージョンに適合する設定を生成する。
+
+Biomeは使用言語・エディタ・エンジンによらず具体的なバージョンを固定してコンテナに導入し、`biome.json` を必ず用意する。JSON整形のためにpackage.jsonや依存ロックファイルを生成しない。生成・変更したJSONは固定したBiomeで `biome format --write --config-path=<プロジェクトルートのbiome.json> <対象ファイル...>` を実行する。`.devcontainer/` とGit管理対象外のエディタ設定も対象とし、ignoreで対象外になっていないことを確認する。既存JSONCのコメントを保持し、必要なparser設定は固定版の仕様で確認する。選択エディタではJSON・JSONCの保存時整形にコンテナ内のBiomeを使用する。`.vscode/` はVSCode選択時のみ、`.zed/` はZed選択時のみ生成し、両方を指定された場合だけ両方作る。
 
 行幅、インデント、クォート、Linterルール、保存時のリント自動修正は既存設定を優先する。新規で未指定の規約が必要な場合はユーザーに確認し、勝手な独自規約を加えない。AI向け規約の追記が必要な場合も、追記先と内容を確認して既存の指示を保持する。
 
-VSCodeはDev Containersで同じ開発コンテナに接続し、別コンテナを作らない。Pythonにはcharliermarsh.ruff、JavaScript・TypeScriptにはbiomejs.biomeを推奨し、コンテナで固定したツールを使うよう設定する。保存時の自動フォーマットを有効にし、ホストのグローバル設定は変更しない。
+VSCode連携を選択した場合は `.devcontainer/devcontainer.json` を生成する。Dev Containersで同じComposeサービスに接続し、別コンテナを作らない。`dockerComposeFile` は `compose.yaml`、`service` は既存の開発サービス名、`workspaceFolder` はコンテナ内のプロジェクトルート、`remoteUser` は構成済みの非rootユーザーとする。`overrideCommand: false` でMulmoTerminalの起動を維持し、`shutdownAction: "none"` でエディタ終了時もコンテナを稼働させる。Pythonにはcharliermarsh.ruff、JavaScript・TypeScriptにはbiomejs.biomeを推奨し、コンテナで固定したツールを使うよう設定する。保存時の自動フォーマットを有効にし、ホストのグローバル設定は、エンジン選択キーのマージを除き変更しない。
 
 `.vscode/`、`.devcontainer/.env`、認証情報、言語固有の一時ファイル・キャッシュ・依存ディレクトリをGit管理対象外にする。既存の.gitignoreを保持して必要な項目を追加する。Containerfile、Compose、ignoreファイル、.env.example、言語設定、ロックファイルはGitで管理できる状態にする。
 
 ### 永続化とWorktree
+
+MulmoTerminalの画面からWorktreeを作成・選択でき、作成先の実体が `/workspace/.worktree` のNamed Volumeになるよう構成する。MulmoTerminalには確認済みの `CODEX_BIN`・`CLAUDE_BIN` で実CLIを指定し、アプリが選んだWorktreeを直接開く。CLIラッパーによる別Worktreeの追加作成を避ける。具体的な管理パスの接続と検証は [references/worktrees.md](references/worktrees.md) に従う。
 
 Claude Code、Codex CLI、GitHub CLI、MulmoTerminalの認証情報・設定・履歴、およびGit Worktreeを、公式仕様で確認した保存先にプロジェクト専用のNamed Volumeで永続化する。他プロジェクト・コンテナとVolumeを共有しない。再作成後も同じVolumeを利用できる識別子にする。
 
@@ -122,7 +136,7 @@ Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Wo
 2. イメージをビルドできる。
 3. コンテナとMulmoTerminalが起動し、ホストからHTTP接続できる。
 4. 導入対象の各CLIが起動し、実際のバージョンが固定値と一致する。
-5. 選択したRuff・Biomeが、一時的な検証用入力でlintとformatを実行できる。
+5. 全環境でBiomeのJSON整形と生成JSONの整形結果を確認する。Python選択時はRuff、JavaScript・TypeScript選択時はBiomeのlintとformatも一時的な入力で確認する。
 6. 非rootユーザーがソースと必要な永続化領域を読み書きできる。
 7. Named Volumeごとに検証用ファイルを作り、コンテナ再作成後も同じユーザーで読み取れる。検証用ファイルは確認後に削除する。
 
@@ -132,7 +146,7 @@ Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Wo
 
 ## 5. 引き渡し
 
-README.mdに、選択エンジンでのビルド、起動、停止、再起動、再ビルド、ログ確認、コンテナ内CLIの実行、初回認証、任意のVSCode接続を記載する。通常の停止・削除でVolumeを維持する操作を案内し、`down -v`を通常手順に含めない。
+選択エンジンでのビルド、起動、停止、再起動、再ビルド、ログ確認、コンテナ内CLIの実行、初回認証、選択したVSCode・Zedの接続とホスト側設定の反映状況を会話で案内する。README.mdは作成・追記しない。通常の停止・削除でVolumeを維持する操作を案内し、`down -v`を通常手順に含めない。
 
 会話上で以下を報告する。専用の検証レポートファイルは生成しない。
 
