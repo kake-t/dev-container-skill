@@ -207,6 +207,8 @@ MulmoTerminalおよび必要な開発サーバーのポートを管理する。
 - 配置先はメインプロジェクト直下の `.worktree/<一意な作業名>` に統一する。既存Worktree内では再利用し、入れ子にしない。
 - Worktreeはプロジェクト専用のNamed Volumeを `/workspace/.worktree` にマウントして保存する。メインリポジトリのGitメタデータも保持し、再作成時のパスを固定する。
 - MulmoTerminalの画面からWorktreeを作成・選択できるようにし、アプリの管理先を `/workspace/.worktree` の実体へ接続する。未対応の保存先設定キーを生成せず、固定した版の公式実装に基づく方法を使う。16.0.0ではリポジトリ別の管理ルートを同Named Volumeへのリンクにする。既存データを上書きしない。
+- 16.0.0ではサーバーのデフォルトcwdと同じ場所でWorktree欄が非表示になるため、サーバーのデフォルトを状態用Volume内の専用ディレクトリ（例：`/home/node/.mulmoterminal/launcher`）に設定し、開発対象 `/workspace` はcwdPresetsに登録して選択する。Compose・エディタの作業ディレクトリとWorktree実体は変更しない。別版では表示条件を再確認する。
+- API作成成功に加え、開発対象で作成・再利用欄が画面に表示されることも検証する。画面未確認なら未検証として報告し、権限エラーと表示条件の問題を混同しない。
 - MulmoTerminalの `CODEX_BIN`・`CLAUDE_BIN` は確認済みの実CLIを指し、アプリが選んだWorktreeをそのまま利用する。直接CLI用のラッパーによる別Worktreeの作成をMulmoTerminal経由では行わない。画面の作成・選択と保存先の整合を検証する。
 - Worktree作成前に初回コミットの存在を確認し、なければ使用者へ案内する。無断でコミットしない。
 - `.gitignore` と共通Gitディレクトリの `info/exclude` で `/.worktree/` を除外し、メインのGit管理に混入させない。追跡済みファイルや既存配置との競合は無断変更しない。
