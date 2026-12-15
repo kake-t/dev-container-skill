@@ -95,7 +95,7 @@ VSCodeまたはZedを選択した場合は [references/editors.md](references/ed
 
 エディタのGUIから作成するGit Worktreeも、コンテナ内の `/workspace/.worktree/<一意な作業名>` に揃える。Zedはプロジェクト設定の `git.worktree_directory: ".worktree"`、VSCode標準GUIは初回の親フォルダ選択とその記憶を利用する。GUI作成はメインリポジトリから行い、入れ子を避ける。VSCodeに未対応の保存先設定キーを生成せず、初回選択と実際のGUI検証が未実施ならその旨を報告する。詳細は同資料の「GUIからのGit Worktree作成」に従う。
 
-Ruffの設定はルートのruff.tomlに置き、pyproject.tomlには追加しない。Biomeの設定はルートのbiome.jsonに置く。選択したツールのバージョンに適合する設定を生成する。
+Python選択時にRuffの既存設定がなければ、`assets/container/ruff.toml.tmpl` を起点にルートの `ruff.toml` を生成する。既存のRuff設定は保持する。Biomeの設定はルートのbiome.jsonに置く。選択したツールのバージョンに適合する設定を生成する。
 
 Biomeは使用言語・エディタ・エンジンによらず具体的なバージョンを固定してコンテナに導入し、`biome.json` を必ず用意する。JSON整形のためにpackage.jsonや依存ロックファイルを生成しない。生成・変更したJSONは固定したBiomeで `biome format --write --config-path=<プロジェクトルートのbiome.json> <対象ファイル...>` を実行する。`.devcontainer/` とGit管理対象外のエディタ設定も対象とし、ignoreで対象外になっていないことを確認する。既存JSONCのコメントを保持し、必要なparser設定は固定版の仕様で確認する。選択エディタではJSON・JSONCの保存時整形にコンテナ内のBiomeを使用する。`.vscode/` はVSCode選択時のみ、`.zed/` はZed選択時のみ生成し、両方を指定された場合だけ両方作る。
 

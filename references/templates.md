@@ -10,6 +10,7 @@
 | `zed-workspace-settings.json.tmpl` | Zed選択時の `.zed/settings.json` の起点。言語・Biome設定を追加する |
 | `vscode-workspace-settings.json.tmpl` | VSCode選択時の `.vscode/settings.json` の起点。選択エンジンを設定し、言語・Biome設定を追加する |
 | `biome.json.tmpl` | 全環境で必須のプロジェクトルート `biome.json` |
+| `ruff.toml.tmpl` | Python選択時のプロジェクトルート `ruff.toml` の起点 |
 | `env.example.tmpl` | `.devcontainer/.env.example` と、未作成時の `.devcontainer/.env` |
 | `build.ignore` | Dockerは `.devcontainer/.dockerignore`、Podmanは `.devcontainer/.containerignore` |
 
