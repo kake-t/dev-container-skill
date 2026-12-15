@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Read-only discovery; no dependencies, installs, or container mutations.
-import { readdir, access } from 'node:fs/promises';
+import { readdir, access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import net from 'node:net';
 
 const args = process.argv.slice(2);
-const usage = 'node preflight.mjs inspect <project> [docker|podman] | ports [port ...]';
+const usage = 'node preflight.mjs inspect <project> [docker|podman] | ports [port ...] | find-free-port';
 const names = new Set([
   'AGENTS.md', 'CLAUDE.md', 'package.json', 'pnpm-lock.yaml', 'package-lock.json',
   'yarn.lock', 'bun.lock', 'bun.lockb', 'pyproject.toml', 'uv.lock',
@@ -78,10 +78,29 @@ async function checkPort(port) {
   });
 }
 
+async function findFreePort() {
+  const reserved = (await readFile('/proc/sys/net/ipv4/ip_local_reserved_ports', 'utf8')).trim();
+  const ranges = reserved ? reserved.split(',').map(range => range.split('-').map(Number)) : [];
+
+  for (let port = 49152; port <= 65535; port++) {
+    if (ranges.some(([start, end = start]) => port >= start && port <= end)) continue;
+
+    const result = await checkPort(port);
+    if (result.available) return port;
+    if (!['EADDRINUSE', 'EACCES'].includes(result.error)) {
+      throw new Error(`Could not check TCP port ${port}: ${result.error}`);
+    }
+  }
+
+  throw new Error('No free IPv4 loopback TCP port found in the range 49152-65535.');
+}
+
 try {
   if (args[0] === 'inspect' && args[1] && args.length <= 3 &&
       (!args[2] || ['docker', 'podman'].includes(args[2]))) {
     console.log(JSON.stringify(await inspect(args[1], args[2])));
+  } else if (args[0] === 'find-free-port' && args.length === 1) {
+    console.log(await findFreePort());
   } else if (args[0] === 'ports') {
     const ports = args.slice(1).map(Number);
     if (ports.some(p => !Number.isInteger(p) || p < 1 || p > 65535)) throw new Error('Ports must be integers from 1 to 65535');
