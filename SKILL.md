@@ -32,7 +32,7 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 - バージョンは最新安定版か個別指定かを原則一括で確認する。既存プロジェクトの指定を優先する。
 - 使用エディタ（VSCode・Zed・両方・なし）、開発サーバー用ポートの要否、手動指定ポート。
 
-ホストOSと実行場所（Windowsネイティブ・WSL内など）も確認し、エディタとコンテナエンジンをどこから使うかを明らかにする。環境の選択が未回答の間は読み取り調査までにとどめ、コンテナ・エディタ設定ファイルの生成や変更、Git初期化、ホスト設定の反映、イメージのビルド、コンテナの作成・起動を行わない。回答が一部のみなら残る未確定事項を確認して待つ。経過時間やツールの検出結果を使用者の選択への同意とみなさず、推奨値を示す場合も採用の回答を待つ。使用者が明示的に自動選択を委ねた項目のみ、その委任範囲で決定して進める。
+ホストOSと実行場所（Windowsネイティブ・WSL内など）も確認し、エディタとコンテナエンジンをどこから使うかを明らかにする。環境の選択が未回答の間は読み取り調査までにとどめ、コンテナ・エディタ設定ファイルの生成や変更、Git初期化、イメージのビルド、コンテナの作成・起動を行わない。回答が一部のみなら残る未確定事項を確認して待つ。経過時間やツールの検出結果を使用者の選択への同意とみなさず、推奨値を示す場合も採用の回答を待つ。使用者が明示的に自動選択を委ねた項目のみ、その委任範囲で決定して進める。
 
 ホストの実行環境とComposeが利用可能か確認する。不足する前提ツールは名前を挙げてインストールを案内する。ホストへのインストールや詳細なインストール手順の案内は行わない。生成可能な設定は作成し、実行できない検証を報告する。
 
@@ -80,7 +80,6 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 | `biome.json` | 全環境で必須。JSON整形用。JavaScript・TypeScript選択時はそのLinter・Formatterにも使用 |
 | `.vscode/settings.json`、`.vscode/extensions.json` | VSCode連携を選択した場合の設定 |
 | `.zed/settings.json` | Zedを選択した場合の言語・フォーマット設定 |
-| `.devcontainer/editor-settings/<vscode または zed>/settings.json` | 選択エンジンに対応するホスト側設定の反映用ファイル |
 
 ビルドコンテキストは原則 `.devcontainer/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。ただしJSON整形用のBiomeは全環境で導入する。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
 
@@ -90,7 +89,7 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 VSCodeでPodmanを選択した場合は、プロジェクトの `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` をマージする。Dockerの場合は `"docker"` を設定する。
 
-VSCodeまたはZedを選択した場合は [references/editors.md](references/editors.md) に従い、共通のdevcontainer.json、選択したエディタのsettings.json、ホスト側エンジン設定を構成する。Zedも同じComposeサービスに接続する。エディタなしの場合はエディタ用ファイルを生成しない。ホストのグローバル設定変更は同資料に定めるエンジン選択キーのみを例外とし、その他の設定を変更しない。
+VSCodeまたはZedを選択した場合は [references/editors.md](references/editors.md) に従い、共通のdevcontainer.json、選択したエディタのsettings.jsonを構成する。Zedも同じComposeサービスに接続する。エディタなしの場合はエディタ用ファイルを生成しない。ホストのユーザー設定・グローバル設定はエンジン選択キーを含めて変更しない。反映用ファイルや変更手順も生成・案内しない。
 
 エディタのGUIから作成するGit Worktreeも、コンテナ内の `/workspace/.worktree/<一意な作業名>` に揃える。Zedはプロジェクト設定の `git.worktree_directory: ".worktree"`、VSCode標準GUIは初回の親フォルダ選択とその記憶を利用する。GUI作成はメインリポジトリから行い、入れ子を避ける。VSCodeに未対応の保存先設定キーを生成せず、初回選択と実際のGUI検証が未実施ならその旨を報告する。詳細は同資料の「GUIからのGit Worktree作成」に従う。
 
@@ -100,7 +99,7 @@ Biomeは使用言語・エディタ・エンジンによらず具体的なバー
 
 行幅、インデント、クォート、Linterルール、保存時のリント自動修正は既存設定を優先する。新規で未指定の規約が必要な場合はユーザーに確認し、勝手な独自規約を加えない。AI向け規約の追記が必要な場合も、追記先と内容を確認して既存の指示を保持する。
 
-VSCode連携を選択した場合は `.devcontainer/devcontainer.json` を生成する。Dev Containersで同じComposeサービスに接続し、別コンテナを作らない。`dockerComposeFile` は `compose.yaml`、`service` は既存の開発サービス名、`workspaceFolder` はコンテナ内のプロジェクトルート、`remoteUser` は構成済みの非rootユーザーとする。`overrideCommand: false` でMulmoTerminalの起動を維持し、`shutdownAction: "none"` でエディタ終了時もコンテナを稼働させる。Pythonにはcharliermarsh.ruff、JavaScript・TypeScriptにはbiomejs.biomeを推奨し、コンテナで固定したツールを使うよう設定する。保存時の自動フォーマットを有効にし、ホストのグローバル設定は、エンジン選択キーのマージを除き変更しない。
+VSCode連携を選択した場合は `.devcontainer/devcontainer.json` を生成する。Dev Containersで同じComposeサービスに接続し、別コンテナを作らない。`dockerComposeFile` は `compose.yaml`、`service` は既存の開発サービス名、`workspaceFolder` はコンテナ内のプロジェクトルート、`remoteUser` は構成済みの非rootユーザーとする。`overrideCommand: false` でMulmoTerminalの起動を維持し、`shutdownAction: "none"` でエディタ終了時もコンテナを稼働させる。Pythonにはcharliermarsh.ruff、JavaScript・TypeScriptにはbiomejs.biomeを推奨し、コンテナで固定したツールを使うよう設定する。保存時の自動フォーマットを有効にし、ホストのユーザー設定・グローバル設定は変更しない。
 
 `.vscode/`、`.devcontainer/.env`、認証情報、言語固有の一時ファイル・キャッシュ・依存ディレクトリをGit管理対象外にする。既存の.gitignoreを保持して必要な項目を追加する。Containerfile、Compose、ignoreファイル、.env.example、言語設定、ロックファイルはGitで管理できる状態にする。
 
@@ -152,7 +151,7 @@ Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Wo
 
 ## 5. 引き渡し
 
-選択エンジンでのビルド、起動、停止、再起動、再ビルド、ログ確認、コンテナ内CLIの実行、初回認証、選択したVSCode・Zedの接続とホスト側設定の反映状況を会話で案内する。README.mdは作成・追記しない。通常の停止・削除でVolumeを維持する操作を案内し、`down -v`を通常手順に含めない。
+選択エンジンでのビルド、起動、停止、再起動、再ビルド、ログ確認、コンテナ内CLIの実行、初回認証、選択したVSCode・Zedの接続とプロジェクト設定の適用状況を会話で案内する。README.mdは作成・追記しない。通常の停止・削除でVolumeを維持する操作を案内し、`down -v`を通常手順に含めない。
 
 会話上で以下を報告する。専用の検証レポートファイルは生成しない。
 

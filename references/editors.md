@@ -2,26 +2,17 @@
 
 VSCode・Zedのいずれかを使う場合に読む。両方を選択できる。エディタ用に別のコンテナを作らず、同じComposeサービスを使う。
 
-## 生成とホストへの反映
+## プロジェクト設定の生成
 
-共通の `.devcontainer/devcontainer.json` を生成する。選択エディタの言語設定は `.vscode/settings.json` または `.zed/settings.json` に保存する。既存ファイルは必要なキーだけマージし、コメントと無関係の設定を保持する。
+共通の `.devcontainer/devcontainer.json` を生成する。選択エディタの設定は `.vscode/settings.json` または `.zed/settings.json` に保存し、既存のコメントと無関係の設定を保持して必要なキーだけマージする。
 
-VSCodeでPodmanを選択した場合は、プロジェクトの `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` を必ずマージする。Dockerの場合は同じキーを `"docker"` にする。`vscode-workspace-settings.json.tmpl` の `CONTAINER_ENGINE` を選択エンジンで置換し、言語設定・Worktree設定と併合する。ホストのユーザー設定や反映用ファイルへの設定だけで済ませない。
+VSCodeでPodmanを選択した場合は `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` をマージする。Dockerの場合は `"docker"` にする。`vscode-workspace-settings.json.tmpl` の `CONTAINER_ENGINE` を置換し、言語設定・Worktree設定と併合する。
 
-VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方指定時のみ両方を生成する。ホスト設定の反映用ファイルとdevcontainer.jsonのcustomizationsも選択エディタだけを含める。エディタなしならこれらのエディタ用ファイルは生成しない。Biome本体とルートのbiome.jsonはエディタなしでも必須。
+VSCode・Zedともホストのユーザー設定・グローバル設定はエンジン選択キーを含めて変更しない。ユーザー設定への反映用ファイルは生成せず、変更手順も案内しない。
 
-ホスト側のエンジン選択は次の表に従う。同梱テンプレートから選択エディタの `.devcontainer/editor-settings/<editor>/settings.json` を生成する。このファイルは反映用であり、エディタが自動で読む場所ではない。
+Zedの `use_podman` をユーザー設定に書き込まない。プロジェクトの `.zed/settings.json` やdevcontainer.jsonに置くだけでエンジンが切り替わると説明しない。既存設定で選択エンジンに接続できるか確認し、プロジェクト単位の接続方法を公式仕様で確認できなければ、設定を推測せず接続未検証の理由を報告する。
 
-| エンジン | エディタ | ホストのユーザーsettings.jsonへ反映するキー |
-| --- | --- | --- |
-| Docker | Zed | `"use_podman": false` |
-| Podman | Zed | `"use_podman": true` |
-| Docker | VSCode | `"dev.containers.dockerPath": "docker"` |
-| Podman | VSCode | `"dev.containers.dockerPath": "podman"` |
-
-ホスト設定が参照できる場合は対象エディタのユーザー設定に上記キーだけをマージする。既存値が選択エンジンと異なる場合は、他プロジェクトの接続にも影響することを説明して調整を確認する。Zedは `zed: open settings file`、VSCodeは `Preferences: Open User Settings (JSON)` で適用先を確認できる。OS・プロファイル・Stable/Insiders等で異なる実際のパスを確認し、推測した場所に新規作成しない。
-
-ホスト設定にアクセスできなければ反映用ファイルを残し、会話で該当キーをユーザー設定へマージする手順を案内する。ユーザー設定全体を反映用ファイルで上書きしない。Zedの `use_podman` をdevcontainer.jsonに書いたり、プロジェクトの `.zed/settings.json` に置くだけでエンジンが切り替わると説明しない。エディタ起動元のPATHで選択エンジンとComposeが利用可能かも確認する。
+VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方指定時のみ両方を生成する。devcontainer.jsonのcustomizationsも選択エディタだけを含める。エディタなしならエディタ用ファイルは生成しない。Biome本体とルートのbiome.jsonはエディタなしでも必須。エディタ起動元のPATHで選択エンジンとComposeが利用可能かも確認する。
 
 ## 言語設定と検証
 
@@ -29,7 +20,7 @@ VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方�
 
 生成・変更したJSONはBiomeで整形し、JSONCはコメントを保持する。Git管理対象外の設定がignoreで整形から除外されないことを確認する。未選択エディタの設定やプロジェクトの依存マニフェストは作らない。
 
-`.vscode/`、`.zed/`、`.devcontainer/editor-settings/` をGit管理対象外にする。生成したJSONをパースし、エンジン設定・Compose参照・サービス名・非rootユーザーの整合を確認する。実際のエディタからの接続とフォーマットが未検証なら、その旨と再開手順を報告する。
+`.vscode/`、`.zed/` をGit管理対象外にする。生成したJSONをパースし、エンジン設定・Compose参照・サービス名・非rootユーザーの整合を確認する。実際のエディタからの接続とフォーマットが未検証なら、その旨と再開手順を報告する。
 
 ## GUIからのGit Worktree作成
 

@@ -7,8 +7,6 @@
 | `Containerfile.tmpl` | `.devcontainer/Containerfile` |
 | `compose.yaml.tmpl` | `.devcontainer/compose.yaml` |
 | `devcontainer.json.tmpl` | VSCodeまたはZedを選択した場合の `.devcontainer/devcontainer.json` |
-| `zed-settings.json.tmpl` | `.devcontainer/editor-settings/zed/settings.json` |
-| `vscode-settings.json.tmpl` | `.devcontainer/editor-settings/vscode/settings.json` |
 | `zed-workspace-settings.json.tmpl` | Zed選択時の `.zed/settings.json` の起点。言語・Biome設定を追加する |
 | `vscode-workspace-settings.json.tmpl` | VSCode選択時の `.vscode/settings.json` の起点。選択エンジンを設定し、言語・Biome設定を追加する |
 | `biome.json.tmpl` | 全環境で必須のプロジェクトルート `biome.json` |
@@ -21,8 +19,7 @@
 
 ## 置換する値
 
-- `USE_PODMAN`：Zedのホスト設定用。Podmanは `true`、Dockerは `false`（JSONのboolean）。
-- `CONTAINER_ENGINE`：VSCodeのホスト設定と `.vscode/settings.json` 用。`podman` または `docker`。適用方法とプロジェクト側の言語設定は [editors.md](editors.md) に従う。
+- `CONTAINER_ENGINE`：VSCodeの `.vscode/settings.json` 用。`podman` または `docker`。適用方法とプロジェクト側の言語設定は [editors.md](editors.md) に従う。
 
 - `NODE_BASE_IMAGE`：確認済みのNode.js具体的バージョンとDebian派生タグ。`latest`、メジャー番号のみの可変指定を使わない。
 - `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・Claude Code・Codex CLI・MulmoTerminal・Biomeの導入命令。BiomeはPythonのみ等の環境でもJSON整形用に必須。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
@@ -42,7 +39,7 @@
 
 ## 生成後
 
-全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱の最小テンプレートはformatterを有効にするだけで、独自のスタイル規約は追加しない。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・反映用JSON・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
+全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱の最小テンプレートはformatterを有効にするだけで、独自のスタイル規約は追加しない。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
 
 1. 未解決の `@@...@@` が残っていないことを確認する。
 2. 必要な開発ポート、RootlessのUID/GIDやSELinux対応を選択エンジンに合わせて調整する。ソースとVolumeの書き込み権限は実機で確認する。
