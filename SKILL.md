@@ -123,7 +123,7 @@ Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Wo
 
 ### ポートと権限
 
-MulmoTerminalの公開ポートは、34567より大きくIANAがサービスに割り当てない動的・プライベート範囲（49152–65535）から選ぶ。公開ホストのOS予約・除外範囲を確認する。Windowsでは `netsh interface ipv4 show excludedportrange protocol=tcp`、Linuxでは `/proc/sys/net/ipv4/ip_local_reserved_ports` を参照する。予約・除外範囲を避け、候補を `preflight.mjs ports <候補ポート...>` で確認して、127.0.0.1でbindできるポートを `.devcontainer/.env` に保存する。
+MulmoTerminalの公開ポートは、34567より大きくIANAがサービスに割り当てない動的・プライベート範囲（49152–65535）から選ぶ。Windowsでは公開ホストのPowerShellで `& "<skill>/scripts/find-free-port.ps1"` を実行する。スクリプトはWindowsのTCP除外範囲を避け、127.0.0.1でbindできる最初のポート番号を返す。Linuxでは `/proc/sys/net/ipv4/ip_local_reserved_ports` の予約範囲を避け、候補を `preflight.mjs ports <候補ポート...>` で確認する。確認したポートを `.devcontainer/.env` に保存する。
 
 再実行・再起動時は条件を満たす既存値を再利用し、競合時は変更案を示して確認する。公開先は127.0.0.1に限定し、必要なポートだけ公開する。MulmoTerminalのコンテナ内待受ポートにも34567は使わず、公開ポートに選んだ番号を起点に、コンテナ内で空いているポートと公式の待受設定を確認する。
 
