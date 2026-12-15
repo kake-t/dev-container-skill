@@ -22,15 +22,15 @@ function run(...args) {
 test('discovers nested configs without exposing file contents or dependencies', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'dev-container-test-'));
   try {
-    await mkdir(path.join(root, '.container'));
+    await mkdir(path.join(root, '.devcontainer'));
     await mkdir(path.join(root, 'node_modules'));
     await writeFile(path.join(root, 'package.json'), '{"secret":"DO_NOT_PRINT"}');
-    await writeFile(path.join(root, '.container', '.env'), 'SECRET=DO_NOT_PRINT');
+    await writeFile(path.join(root, '.devcontainer', '.env'), 'SECRET=DO_NOT_PRINT');
     await writeFile(path.join(root, 'node_modules', 'package.json'), '{}');
     const result = await run('inspect', root);
     assert.equal(result.code, 0);
     const report = JSON.parse(result.stdout);
-    assert.deepEqual(report.files.sort(), ['.container/.env', 'package.json']);
+    assert.deepEqual(report.files.sort(), ['.devcontainer/.env', 'package.json']);
     assert.equal(report.empty, false);
     assert.equal(report.truncated, false);
     assert.ok(!result.stdout.includes('DO_NOT_PRINT'));

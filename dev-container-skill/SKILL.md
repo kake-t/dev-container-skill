@@ -60,21 +60,21 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 新規構成は同梱の `assets/container/` のContainerfile・Compose・env・build ignoreテンプレートを起点にする。この段階でのみ [references/templates.md](references/templates.md) を読み、確認済みの値で置換して必要な差分を加える。テンプレートの固定バージョン・導入方法・保存先は生成時に確定する。既存ファイルはコピーで上書きせず、必要な差分を適用する。
 
-コンテナ関連ファイルをプロジェクトの `.container/` に集約する。
+コンテナ関連ファイルをプロジェクトの `.devcontainer/` に集約する。
 
 | ファイル | 用途 |
 | --- | --- |
-| `.container/Containerfile` | 固定バージョンの導入、非rootユーザー、MulmoTerminalの起動 |
-| `.container/compose.yaml` | ビルド、Bind Mount、Named Volume、ポート公開 |
-| `.container/.dockerignore` または `.container/.containerignore` | DockerまたはPodmanのビルド対象の除外 |
-| `.container/.env` | 確定したホスト側ポートなど、認証情報を含まないローカル設定 |
-| `.container/.env.example` | 共有可能な設定例 |
+| `.devcontainer/Containerfile` | 固定バージョンの導入、非rootユーザー、MulmoTerminalの起動 |
+| `.devcontainer/compose.yaml` | ビルド、Bind Mount、Named Volume、ポート公開 |
+| `.devcontainer/.dockerignore` または `.devcontainer/.containerignore` | DockerまたはPodmanのビルド対象の除外 |
+| `.devcontainer/.env` | 確定したホスト側ポートなど、認証情報を含まないローカル設定 |
+| `.devcontainer/.env.example` | 共有可能な設定例 |
 | `ruff.toml` | Python選択時のLinter・Formatter設定 |
 | `biome.json` | JavaScript・TypeScript選択時のLinter・Formatter設定 |
 | `.vscode/settings.json`、`.vscode/extensions.json` | VSCode連携を選択した場合の設定 |
 | `README.md` | 接続、認証、Composeでの操作方法 |
 
-ビルドコンテキストは原則 `.container/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
+ビルドコンテキストは原則 `.devcontainer/` とし、両エンジンでファイル名はContainerfileを使う。ソースはBind Mountする。共通実行環境としてNode.jsを導入し、使用しない言語の開発ツールは原則導入しない。生成先プロジェクトに管理用シェルスクリプトは生成しない。同梱の調査スクリプトはスキル側から実行する。
 
 新規プロジェクトはGitを初期化し、選択言語の必要な設定を作成する。空のsrcやtestsなど、今回の環境構築に不要なアプリ用ファイルは生成しない。
 
@@ -86,15 +86,15 @@ Ruffの設定はルートのruff.tomlに置き、pyproject.tomlには追加し�
 
 VSCodeはDev Containersで同じ開発コンテナに接続し、別コンテナを作らない。Pythonにはcharliermarsh.ruff、JavaScript・TypeScriptにはbiomejs.biomeを推奨し、コンテナで固定したツールを使うよう設定する。保存時の自動フォーマットを有効にし、ホストのグローバル設定は変更しない。
 
-`.vscode/`、`.container/.env`、認証情報、言語固有の一時ファイル・キャッシュ・依存ディレクトリをGit管理対象外にする。既存の.gitignoreを保持して必要な項目を追加する。Containerfile、Compose、ignoreファイル、.env.example、言語設定、ロックファイルはGitで管理できる状態にする。
+`.vscode/`、`.devcontainer/.env`、認証情報、言語固有の一時ファイル・キャッシュ・依存ディレクトリをGit管理対象外にする。既存の.gitignoreを保持して必要な項目を追加する。Containerfile、Compose、ignoreファイル、.env.example、言語設定、ロックファイルはGitで管理できる状態にする。
 
 ### 永続化とWorktree
 
 Claude Code、Codex CLI、GitHub CLI、MulmoTerminalの認証情報・設定・履歴、およびGit Worktreeを、公式仕様で確認した保存先にプロジェクト専用のNamed Volumeで永続化する。他プロジェクト・コンテナとVolumeを共有しない。再作成後も同じVolumeを利用できる識別子にする。
 
-初回ログインはユーザー自身が行う。ホストの認証情報を取得・コピーせず、Containerfile、.env、共有ファイルやイメージへ埋め込まない。
+初回ログインはコンテナ内でユーザー自身が行う。Claude Code・Codexのログイン情報を含むすべての認証保存先を専用Named Volumeに保持し、通常の停止・再起動・再ビルド・コンテナ再作成で再ログインが不要な構成にする。認証の失効やサービス側で再認証が必要な場合は除く。ホストの認証情報を取得・コピーせず、Containerfile、.env、共有ファイルやイメージへ埋め込まない。
 
-ホストの設定・スキルの利用を依頼された場合は、必要な設定ファイル、指示ファイル、スキルディレクトリを個別に読み取り専用でBind Mountする。ホーム全体や認証・履歴ディレクトリは共有しない。ホストのホームパスはGit管理外の.envで指定し、存在する共有元のみ構成する。Codex・Claude Codeの選択バージョンが読むスキル配置を公式仕様で確認する。設定が参照するhook・ステータス表示の関連ファイルと実行ツールも確認する。Windows専用コマンド・パス・ホストアプリに依存する機能は、マウントだけでLinuxに移植できたと扱わず、利用できない部分を説明する。設定の自動変換やホスト側の書き換えは依頼された場合に行う。
+ホストのClaude Code・Codexの設定、指示ファイル、スキル、認証情報はコンテナに共有・コピーしない。コンテナ内で独立した設定を利用する。
 
 Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Worktreeを自動作成し、その中で作業する構成を生成する。MulmoTerminal経由でもCLIの直接利用でも、配置先をメインプロジェクト直下の `.worktree/<一意な作業名>`（標準では `/workspace/.worktree/<作業名>`）に統一する。すでにWorktree内で起動した場合は再利用し、入れ子の `.worktree` を作らない。作業ごとに専用ブランチを使用し、既存ブランチの二重checkoutや `--force` による強制利用をしない。
 
@@ -102,13 +102,13 @@ Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Wo
 
 ### ポートと権限
 
-未指定のホスト側ポートは空きを調べて割り当て、.container/.envに保存する。再実行・再起動時は既存値を維持する。競合時は変更案を示して確認する。公開先は127.0.0.1に限定し、必要なポートだけ公開する。コンテナ内の待受設定は公式仕様とホストからの到達性に基づいて決める。
+未指定のホスト側ポートは空きを調べて割り当て、.devcontainer/.envに保存する。再実行・再起動時は既存値を維持する。競合時は変更案を示して確認する。公開先は127.0.0.1に限定し、必要なポートだけ公開する。コンテナ内の待受設定は公式仕様とホストからの到達性に基づいて決める。
 
 コンテナは非rootユーザーで実行し、必要な領域の読み書きを可能にする。privilegedを使用せず、Linux Capabilitiesは必要最小限にする。エンジンの管理ソケット、ホストのホーム全体、対象外プロジェクトをマウントしない。SSH秘密鍵は原則マウントしない。ネットワーク通信は許可する。Claude CodeとCodexの標準サンドボックス設定は変更しない。
 
 ## 4. ビルド・起動・検証
 
-`.container/` で選択したエンジンのComposeを使用する。以下の `<engine>` はdockerまたはpodmanに置き換える。
+`.devcontainer/` で選択したエンジンのComposeを使用する。以下の `<engine>` はdockerまたはpodmanに置き換える。
 
 ```sh
 <engine> compose config

@@ -1,3 +1,3 @@
-# Build context is .container/; no project source or credentials enter the image.
+# Build context is .devcontainer/; no project source or credentials enter the image.
 **
 !Containerfile

@@ -4,10 +4,10 @@
 
 | 元ファイル | 生成先 |
 | --- | --- |
-| `Containerfile.tmpl` | `.container/Containerfile` |
-| `compose.yaml.tmpl` | `.container/compose.yaml` |
-| `env.example.tmpl` | `.container/.env.example` と、未作成時の `.container/.env` |
-| `build.ignore` | Dockerは `.container/.dockerignore`、Podmanは `.container/.containerignore` |
+| `Containerfile.tmpl` | `.devcontainer/Containerfile` |
+| `compose.yaml.tmpl` | `.devcontainer/compose.yaml` |
+| `env.example.tmpl` | `.devcontainer/.env.example` と、未作成時の `.devcontainer/.env` |
+| `build.ignore` | Dockerは `.devcontainer/.dockerignore`、Podmanは `.devcontainer/.containerignore` |
 
 テンプレートはNode.js公式のDebian系イメージと、その既存の非rootユーザー `node` を利用する形。別ベースイメージが必要ならユーザー作成・ホーム・インストール方法を含めて調整する。
 
@@ -17,10 +17,10 @@
 - `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・Claude Code・Codex CLI・MulmoTerminalの導入命令。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
 - `LANGUAGE_TOOL_INSTALL_INSTRUCTIONS`：選択した言語と固定した管理ツール・Linterの導入命令。不要なら空文字列にする。
 - `VERIFIED_TOOL_ENV_INSTRUCTIONS`：公式仕様で確認したPATHやツール保存先、待受設定のENV命令。不要なら空文字列にする。
-- `PERSISTENCE_DIRECTORY_INSTRUCTIONS`：各マウント先をビルド時に作り `node` 所有にする命令。保存先が別ディレクトリ・単独ファイルにも分かれるツールは、その永続化も構成に加える。ホーム全体をVolumeにすると導入済みツールや共有設定を隠すため、安易にまとめない。
+- `PERSISTENCE_DIRECTORY_INSTRUCTIONS`：各マウント先をビルド時に作り `node` 所有にする命令。保存先が別ディレクトリ・単独ファイルにも分かれるツールは、その永続化も構成に加える。ホーム全体をVolumeにすると導入済みツールを隠すため、安易にまとめない。
 - `MULMOTERMINAL_COMMAND_JSON`：確認済みの起動コマンドをJSON配列で挿入する。ホストから到達できるコンテナ内待受を設定する。
 - `MULMOTERMINAL_CONTAINER_PORT`：その起動設定に対応したポート。
-- `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。上書き関係のあるマウントを避ける。
+- `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。Claude Code・Codexのログイン情報が別ファイルに保存される場合も専用Named Volumeで保持し、再作成後も利用できるようにする。ホストの設定・スキル・認証情報は共有しない。上書き関係のあるマウントを避ける。
 - Worktreeのマウント先は `/workspace/.worktree` に固定する。[worktrees.md](worktrees.md) に従い、各CLIとMulmoTerminalの配置設定、Git除外、メタデータの整合、自動作成を構成する。
 - `PROJECT_NAME`：他プロジェクトと重複しない安定したCompose名。既存の値を維持する。`MULMOTERMINAL_HOST_PORT`：既存値または空き確認したポート。
 
@@ -29,7 +29,7 @@
 ## 生成後
 
 1. 未解決の `@@...@@` が残っていないことを確認する。
-2. 必要な開発ポート、依頼された読み取り専用マウント、RootlessのUID/GIDやSELinux対応を選択エンジンに合わせて調整する。ソースとVolumeの書き込み権限は実機で確認する。
+2. 必要な開発ポート、RootlessのUID/GIDやSELinux対応を選択エンジンに合わせて調整する。ソースとVolumeの書き込み権限は実機で確認する。
 3. `COPY` が必要な導入方法に変更した場合だけ、その対象ファイルをbuild.ignore由来のallowlistに追加する。.envは除外したままにする。
 4. SKILL.mdの必須検証を行う。テンプレートの確認のみでCompose互換性、ビルド、HTTP到達性、永続化の検証を済ませたと扱わない。
 

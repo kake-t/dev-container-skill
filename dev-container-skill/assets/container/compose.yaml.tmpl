@@ -1,4 +1,4 @@
-# .container/compose.yaml; keep this project name stable across rebuilds.
+# .devcontainer/compose.yaml; keep this project name stable across rebuilds.
 name: ${COMPOSE_PROJECT_NAME:?Set a unique stable project name in .env}
 
 services:
@@ -30,7 +30,7 @@ services:
         source: worktrees
         target: /workspace/.worktree
       # Add separate persistence mounts if a tool also writes outside these paths.
-      # Add requested host settings as individual read-only bind mounts only.
+      # Keep Claude/Codex login state in these volumes; do not mount host settings.
 
 # Compose scopes these volumes by COMPOSE_PROJECT_NAME. Do not add shared names.
 volumes:
