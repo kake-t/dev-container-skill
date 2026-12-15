@@ -223,6 +223,9 @@ MulmoTerminalおよび必要な開発サーバーのポートを管理する。
 ## 12. エディタ連携（VSCode・Zed）
 
 - 使用エディタはVSCode・Zed・両方・なしから選択し、既に確定している場合は再質問しない。
+- コンテナ接続中のVSCode・ZedのGUIから作成するGit Worktreeも `/workspace/.worktree/<一意な作業名>` に保存し、同じNamed Volumeを利用する。メインリポジトリから操作し、Worktree内への入れ子作成を避ける。
+- Zedの `.zed/settings.json` に `git.worktree_directory: ".worktree"` をマージする。VSCodeの `.vscode/settings.json` には `git.detectWorktrees: true` をマージし、標準GUIの初回保存先選択で親フォルダ `/workspace/.worktree` を選び、その記憶を利用する。VSCodeに保存先を固定する架空の設定キーや内部ストレージの直接変更は追加しない。
+- 各エディタのGUI作成・実保存先・登録パス・開き直しを検証する。VSCodeの初回保存先選択やGUI検証が未実施なら明記する。エージェントパネルや拡張独自の作成経路は別途確認する。
 - VSCodeまたはZedの選択時に共通の `.devcontainer/devcontainer.json` を生成する。
 - VSCodeには `.vscode/settings.json`、Zedには `.zed/settings.json` を生成し、選択言語に対応するコンテナ内の固定ツールと保存時フォーマットを設定する。両方の選択時は両方を生成する。
 - 指定していないエディタの設定ディレクトリや拡張設定は生成しない。エディタなしの場合はどちらも生成しない。全環境でJSON・JSONCの保存時整形にコンテナ内のBiomeを設定する。

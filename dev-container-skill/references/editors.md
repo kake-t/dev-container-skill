@@ -29,9 +29,43 @@ VSCodeのみなら `.vscode/` のみ、Zedのみなら `.zed/` のみ、両方�
 
 `.vscode/`、`.zed/`、`.devcontainer/editor-settings/` をGit管理対象外にする。生成したJSONをパースし、エンジン設定・Compose参照・サービス名・非rootユーザーの整合を確認する。実際のエディタからの接続とフォーマットが未検証なら、その旨と再開手順を報告する。
 
+## GUIからのGit Worktree作成
+
+コンテナへ接続したエディタでメインリポジトリ `/workspace` を開き、GUIから作成するWorktreeも `/workspace/.worktree/<一意な作業名>` に配置する。同じNamed Volumeを利用し、ホスト側や別コンテナへ作成しない。Worktree内から新しいWorktreeを作るときはメインリポジトリを開き直して操作し、`.worktree` を入れ子にしない。既存ブランチの二重checkoutを強制しない。
+
+### Zed
+
+`.zed/settings.json` に次をマージする。`git.worktree_directory` はメインリポジトリからの相対パスであり、`/workspace` で `.worktree` を指定するとNamed Volumeのマウント先になる。言語・Biomeの設定も同じファイルへマージし、上書きしない。
+
+```json
+{
+	"git": {
+		"worktree_directory": ".worktree"
+	}
+}
+```
+
+同梱の `zed-workspace-settings.json.tmpl` を起点にする。ZedのGit Worktree pickerから作成して実保存先を確認する。作成直後にdetached HEADとなる版では、作業を始める前にbranch pickerで一意な作業ブランチを作成・選択する。GUIと設定の対応は利用版で確認する。
+
+### VSCode
+
+標準Git拡張の確認済み実装は、GUIで選んだ親フォルダをリポジトリごとに記憶する方式で、作成先を固定する公開設定はない。架空の `git.worktreePath` 等をsettings.jsonへ追加したり、VSCodeの内部ストレージを書き換えたりしない。
+
+コンテナ内の `/workspace` を開き、Source Control Repositories → 対象リポジトリの `...` → `Worktrees` → `Create Worktree` で一意な作業ブランチを指定する。保存先の親フォルダに `/workspace/.worktree` を選ぶ。既存Worktreeのフォルダやマウント先自体を1つのWorktreeとして上書きしない。以降は記憶された親フォルダが候補になるが、作成時に最終パスを確認する。この初回選択が未実施なら「保存先の初回GUI選択が必要」と報告し、自動固定済みとは説明しない。
+
+`.vscode/settings.json` には `"git.detectWorktrees": true` をマージし、作成済みWorktreeを検出する。同梱の `vscode-workspace-settings.json.tmpl` を起点とし、言語・Biome設定と併合する。このキーは検出用であり保存先指定ではない。エージェントパネルや追加拡張独自の自動Worktree作成は標準GUIと別経路なので、同じ保存先になると未検証のまま保証しない。
+
+### 検証
+
+選択したエディタごとに、GUIでの作成、`git worktree list --porcelain` の登録パス、`realpath` での `/workspace/.worktree` 配下の実体、コンテナ内での開き直しを確認する。Zedの設定確認やVSCodeの `git.detectWorktrees` 設定だけでGUI作成検証を完了としない。GUIを操作できない場合は未検証とし、上記の操作手順を会話で案内する。既存Worktreeは移動・削除しない。
+
 公式参照（生成時にも対象バージョンの対応を確認）：
 
 - [Zed Dev Containers](https://zed.dev/docs/dev-containers)
 - [ZedのPodman設定に関するメンテナ説明](https://github.com/zed-industries/zed/issues/51664)
 - [VSCodeのPodman設定](https://code.visualstudio.com/remote/advancedcontainers/docker-options)
 - [Zed言語設定](https://zed.dev/docs/configuring-languages)
+- [Zed Git Worktree](https://zed.dev/docs/git)
+- [Zed設定リファレンス](https://zed.dev/docs/reference/all-settings#git-worktree-directory)
+- [VSCode Git Worktrees](https://code.visualstudio.com/docs/sourcecontrol/branches-worktrees)
+- [VSCode標準Git拡張の作成先選択実装](https://github.com/microsoft/vscode/blob/main/extensions/git/src/commands.ts)

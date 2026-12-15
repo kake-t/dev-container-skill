@@ -9,6 +9,8 @@
 | `devcontainer.json.tmpl` | VSCodeまたはZedを選択した場合の `.devcontainer/devcontainer.json` |
 | `zed-settings.json.tmpl` | `.devcontainer/editor-settings/zed/settings.json` |
 | `vscode-settings.json.tmpl` | `.devcontainer/editor-settings/vscode/settings.json` |
+| `zed-workspace-settings.json.tmpl` | Zed選択時の `.zed/settings.json` の起点。言語・Biome設定を追加する |
+| `vscode-workspace-settings.json.tmpl` | VSCode選択時の `.vscode/settings.json` の起点。言語・Biome設定を追加する |
 | `biome.json.tmpl` | 全環境で必須のプロジェクトルート `biome.json` |
 | `env.example.tmpl` | `.devcontainer/.env.example` と、未作成時の `.devcontainer/.env` |
 | `build.ignore` | Dockerは `.devcontainer/.dockerignore`、Podmanは `.devcontainer/.containerignore` |
