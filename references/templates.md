@@ -40,7 +40,7 @@
 
 ## 生成後
 
-全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱の最小テンプレートはformatterを有効にするだけで、独自のスタイル規約は追加しない。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
+全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱テンプレートはformatterと推奨リントルールを有効にし、noSecretsを警告として追加する。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
 
 1. 未解決の `@@...@@` が残っていないことを確認する。
 2. 必要な開発ポート、RootlessのUID/GIDやSELinux対応を選択エンジンに合わせて調整する。ソースとVolumeの書き込み権限は実機で確認する。
