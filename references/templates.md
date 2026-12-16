@@ -30,7 +30,7 @@
 - MulmoTerminal用の `CODEX_BIN`・`CLAUDE_BIN` は実CLIの確認済み絶対パスを指定する。直接CLI用のWorktreeラッパーを指さない。管理ルートとNamed Volumeの接続は [worktrees.md](worktrees.md) に従い、生成後に作成・一覧・起動を検証する。
 - `PERSISTENCE_DIRECTORY_INSTRUCTIONS`：各マウント先をビルド時に作り `node` 所有にする命令。保存先が別ディレクトリ・単独ファイルにも分かれるツールは、その永続化も構成に加える。ホーム全体をVolumeにすると導入済みツールを隠すため、安易にまとめない。
 - `MULMOTERMINAL_COMMAND_JSON`：確認済みの起動コマンドをJSON配列で挿入する。ホストから到達できるコンテナ内待受を設定する。
-- 16.0.0の `--cwd` は開発対象 `/workspace` ではなく状態用Volume内の専用ディレクトリ（例：`/home/node/.mulmoterminal/launcher`）にする。`PERSISTENCE_DIRECTORY_INSTRUCTIONS` で非rootユーザーが利用できるよう準備し、開発対象は既存設定を保持してcwdPresetsに登録する。[worktrees.md](worktrees.md) の画面表示条件と検証に従う。
+- `MULMOTERMINAL_COMMAND_JSON` の起動引数に `"--cwd", "/workspace"` を含める。[worktrees.md](worktrees.md) の画面表示条件と検証に従う。
 - `MULMOTERMINAL_CONTAINER_PORT`：SKILL.mdの「ポートと権限」に従って選んだ、起動設定と一致する待受ポート。
 - `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。Claude Code・Codexのログイン情報が別ファイルに保存される場合も専用Named Volumeで保持し、再作成後も利用できるようにする。ホストの設定・スキル・認証情報は共有しない。上書き関係のあるマウントを避ける。
 - Worktreeのマウント先は `/workspace/.worktree` に固定する。[worktrees.md](worktrees.md) に従い、各CLIとMulmoTerminalの配置設定、Git除外、メタデータの整合、自動作成を構成する。

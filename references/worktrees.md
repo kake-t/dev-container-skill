@@ -10,7 +10,7 @@
 
 16.0.0の画面 `CellLaunchForm` は、Gitリポジトリかつエージェント選択中かつ選択ディレクトリがサーバーのデフォルトcwdと異なる場合にWorktree欄を表示する。したがって `--cwd /workspace` で起動すると、開発対象 `/workspace` では作成・再利用欄が非表示になる。APIで作成できてもこの表示問題の解決にはならない。
 
-この版ではサーバーのデフォルトを開発リポジトリと分離する。例えば状態用Named Volume内の `/home/node/.mulmoterminal/launcher` を作成し、`--cwd /home/node/.mulmoterminal/launcher` で起動する。実際のHOME・MULMOTERMINAL_HOMEに合わせて配置する。開発対象とCompose・devcontainer.jsonの作業ディレクトリは `/workspace` のままにし、MulmoTerminalの既存config.jsonを保持して `cwdPresets` に `/workspace` を登録する。画面のWORKING DIRECTORYで `/workspace` を選び、Codex等のエージェントを選択する手順を会話で案内する。管理ルートのハッシュは引き続き開発リポジトリ `/workspace` を基準にする。
+MulmoTerminal を `--cwd /workspace` で起動し、画面を開いたときのワークスペースを `/workspace` にする。Worktree 管理ルートのハッシュも `/workspace` を基準にする。
 
 別バージョンでは実際の表示条件を確認し、同じ制約がなければ不要な回避策を追加しない。アプリ本体やバンドルJSを改変して欄を表示させない。
 
@@ -45,6 +45,6 @@ CLIごとの自動作成経路と既存Worktree再利用も検証する。認証
 
 MulmoTerminal経由ではアプリのWorktree作成機構で一時Worktreeを作り、一覧に表示されること、実体が `/workspace/.worktree` 配下であること、そのWorktreeを選択した起動で別のWorktreeが増えないことも確認する。シンボリックリンクの別名パスと実パスの両方を考慮し、パス文字列の不一致だけで既存Worktreeを拒否しない。CLIバージョン確認だけでは画面からのセッション起動の検証としない。
 
-APIの `cwd` と画面のWORKING DIRECTORYを確認し、開発対象 `/workspace` でWorktreeの作成・既存一覧が画面に表示されることも検証する。API作成・画面表示・対話セッション起動はそれぞれ結果を報告する。画面を確認できなければ表示検証は未実施とする。過去の権限エラーは別途ログ等で確認し、非表示条件から権限エラーの原因を断定しない。
+API の `cwd` と画面を確認し、初期ワークスペースが `/workspace` であることを検証する。Worktree の API 作成・画面表示・対話セッション起動はそれぞれ結果を報告する。画面を確認できなければ表示検証は未実施とする。過去の権限エラーは別途ログ等で確認する。
 
 Git仕様の参照先：[git-worktree](https://git-scm.com/docs/git-worktree)。ツール固有の起動設定は生成時に公式仕様で確認する。

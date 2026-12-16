@@ -24,4 +24,5 @@ WORKDIR /workspace
 USER node
 
 # JSON exec form, including verified bind address/port arguments if needed.
+# Include "--cwd", "/workspace" to set the initial workspace.
 CMD @@MULMOTERMINAL_COMMAND_JSON@@

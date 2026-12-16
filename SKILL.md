@@ -109,7 +109,7 @@ VSCode連携を選択した場合は `.devcontainer/devcontainer.json` を生成
 
 MulmoTerminalの画面からWorktreeを作成・選択でき、作成先の実体が `/workspace/.worktree` のNamed Volumeになるよう構成する。MulmoTerminalには確認済みの `CODEX_BIN`・`CLAUDE_BIN` で実CLIを指定し、アプリが選んだWorktreeを直接開く。CLIラッパーによる別Worktreeの追加作成を避ける。具体的な管理パスの接続と検証は [references/worktrees.md](references/worktrees.md) に従う。
 
-16.0.0ではデフォルトcwdと同じディレクトリで画面のWorktree欄が隠れるため、サーバーのデフォルトを状態用Volume内の専用ディレクトリにし、開発対象 `/workspace` をプリセットで選ぶ構成にする。APIでの作成成功だけで解決済みとせず、開発対象での画面表示も検証する。
+MulmoTerminalの起動コマンドに `--cwd /workspace` を指定し、画面を開いたときのワークスペースを `/workspace` にする。16.0.0ではデフォルトcwdでWorktree欄が非表示になるため、画面での検証結果にこの制約を記載する。
 
 Claude Code、Codex CLI、GitHub CLI、MulmoTerminalの認証情報・設定・履歴、およびGit Worktreeを、公式仕様で確認した保存先にプロジェクト専用のNamed Volumeで永続化する。他プロジェクト・コンテナとVolumeを共有しない。再作成後も同じVolumeを利用できる識別子にする。
 
