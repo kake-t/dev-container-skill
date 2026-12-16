@@ -8,9 +8,11 @@ services:
       dockerfile: Containerfile
     working_dir: /workspace
     init: true
+@@WSLG_ENVIRONMENT_BLOCK@@
     ports:
       - "127.0.0.1:${MULMOTERMINAL_HOST_PORT:?Set host port}:@@MULMOTERMINAL_CONTAINER_PORT@@"
     volumes:
+@@WSLG_SOCKET_MOUNT@@
       - type: bind
         source: ..
         target: /workspace

@@ -48,6 +48,7 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 - Claude Code、Codex CLI、GitHub CLIのインストール方法と認証情報・設定・履歴の保存先。
 - 選択したCompose実装の互換性、RootlessでのUID・GIDとマウント領域の権限。
 - WSL2からホストのブラウザへの接続方法。
+- WindowsでWSLgを使う場合は、コンテナエンジン側で表示ソケットを確認し、MulmoTerminalのフォルダ選択ボタンからコンテナ内のディレクトリを選べるようにする。構成と検証は [references/templates.md](references/templates.md) の「WSLgのフォルダ選択」に従う。
 - VSCodeを使う場合、選択エンジンの既存コンテナへの接続方法とRuff・Biome拡張の実行バイナリ指定方法。
 
 公式情報の入口：

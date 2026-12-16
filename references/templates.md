@@ -39,6 +39,29 @@
 
 `@@名前@@` は生成時の置換箇所、`${名前:?...}` は残すComposeの実行時変数。既存.envはテンプレートで置き換えない。シェル・YAML・JSONごとの引用規則を守り、秘密値は挿入しない。
 
+## WSLgのフォルダ選択
+
+WindowsでWSLgを使う場合は、エンジンがbind mountの接続元として参照するLinux環境で `test -S /mnt/wslg/.X11-unix/X0` を確認する。Podman Machineでは対象マシン内で確認する。
+
+ソケットを確認できたら、DebianベースのContainerfileの `COMMON_TOOL_INSTALL_INSTRUCTIONS` で `zenity` をaptのパッケージ一覧に加える。Composeの `@@WSLG_ENVIRONMENT_BLOCK@@` と `@@WSLG_SOCKET_MOUNT@@` を順に次のブロックで置換する。既存のComposeでは対象サービスのenvironmentとvolumesに追記する。
+
+```yaml
+    environment:
+      DISPLAY: ":0"
+      GDK_BACKEND: x11
+```
+
+```yaml
+      - type: bind
+        source: /mnt/wslg/.X11-unix/X0
+        target: /tmp/.X11-unix/X0
+        read_only: true
+```
+
+WSLgを使わない環境では両プレースホルダーを空行にする。WSLgを使う予定でソケットを確認できない場合は、フォルダ選択の接続が未構成であることを報告する。
+
+ビルド・起動後、MulmoTerminalのフォルダ選択ボタンで `/workspace` を選び、画面に選択結果が反映されることを確認する。ブラウザを操作できない場合は、コンテナ内でサービスと同じユーザー・環境の `zenity --file-selection --directory --timeout=3` を実行する。ダイアログが表示されてタイムアウトした場合（終了コード5）は、表示を確認できたことと、ボタンからの選択確定が未検証であることを報告する。
+
 ## 生成後
 
 全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱テンプレートはformatterと推奨リントルールを有効にし、noSecretsを警告として追加する。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
