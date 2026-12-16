@@ -64,6 +64,8 @@ WSLgを使わない環境では両プレースホルダーを空行にする。W
 
 ## 生成後
 
+Codexのnpm prefixはComposeのプロジェクト専用Named Volume `codex-cli` に保存する。初回は空のVolumeにイメージ内のインストール済みCLIをコピーする標準のマウント動作を利用する。ユーザー名やprefixを変更する場合は、マウント先・npm prefix・CODEX_BINを合わせる。既存構成でホームやprefixをすでに永続化している場合は、そのVolumeを再利用する。
+
 全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱テンプレートはformatterと推奨リントルールを有効にし、noSecretsを警告として追加する。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
 
 1. 未解決の `@@...@@` が残っていないことを確認する。

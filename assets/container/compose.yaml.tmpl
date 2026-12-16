@@ -23,6 +23,9 @@ services:
         source: codex-state
         target: @@CODEX_STATE_DIRECTORY@@
       - type: volume
+        source: codex-cli
+        target: /home/node/.npm-global
+      - type: volume
         source: github-state
         target: @@GITHUB_STATE_DIRECTORY@@
       - type: volume
@@ -38,6 +41,7 @@ services:
 volumes:
   claude-state:
   codex-state:
+  codex-cli:
   github-state:
   mulmoterminal-state:
   worktrees:
