@@ -53,6 +53,25 @@ Zedの `.zed/settings.json` では、Pythonの保存時フォーマットとRuff
 }
 ```
 
+## Windows 11＋PodmanでVS Code Serverを作成できない場合
+
+コンテナは起動していても、Dev Containersのログに `Installing VS Code Server` と `mkdir: cannot create directory ‘/vscode/vscode-server’: Permission denied` が出ると、VS Codeから接続できない。ログに出たコンテナと、Dev Containersが使うUID・GIDで `/vscode` を確認する。以下は `quote-invoice-automation-dev-1` と `1000:1000` の事例。
+
+```bash
+podman exec -u 1000:1000 quote-invoice-automation-dev-1 ls -ld /vscode
+podman exec -u 1000:1000 quote-invoice-automation-dev-1 test -w /vscode
+podman exec -u 1000:1000 quote-invoice-automation-dev-1 test -x /vscode
+podman inspect --format '{{json .Mounts}}' quote-invoice-automation-dev-1
+```
+
+`ls -ld` で所有者とモードを確認し、`test -w` の終了コードで同じユーザーが書き込めるかを確認する。書き込めない場合は `podman inspect` で `/vscode` のマウント元と読み取り専用かどうかを確認する。対象ユーザーが所有する書き込み可能なマウントで、ディレクトリのモードだけが原因なら、該当ディレクトリに所有者の書き込み・検索権限を付ける。
+
+```bash
+podman exec -u 1000:1000 quote-invoice-automation-dev-1 chmod u+wx /vscode
+```
+
+既存の `/vscode/vscode-server` 配下で失敗する場合も、ログが示す親ディレクトリの所有者とモードを同じ方法で確認する。所有者やマウント設定が原因なら、対象マウントの管理元で該当設定を修正する。`test -w` と `test -x` が成功したらVS Codeから接続をやり直し、Serverのインストールが完了するか確認する。
+
 ## GUIからのGit Worktree作成
 
 コンテナへ接続したエディタでメインリポジトリ `/workspace` を開き、GUIから作成するWorktreeも `/workspace/.worktree/<一意な作業名>` に配置する。同じNamed Volumeを利用し、ホスト側や別コンテナへ作成しない。Worktree内から新しいWorktreeを作るときはメインリポジトリを開き直して操作し、`.worktree` を入れ子にしない。既存ブランチの二重checkoutを強制しない。
