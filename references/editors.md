@@ -6,6 +6,8 @@ VSCode・Zedのいずれかを使う場合に読む。両方を選択できる�
 
 共通の `.devcontainer/devcontainer.json` を生成する。選択エディタの設定は `.vscode/settings.json` または `.zed/settings.json` に保存し、既存のコメントと無関係の設定を保持して必要なキーだけマージする。
 
+新規ファイルの既定の改行コードはLF（`\n`）にする。VSCodeでは `"files.eol": "\n"`、Zedでは `"line_ending": "prefer_lf"` をマージする。
+
 VSCodeでPodmanを選択した場合は `.vscode/settings.json` に `"dev.containers.dockerPath": "podman"` をマージする。Dockerの場合は `"docker"` にする。`vscode-workspace-settings.json.tmpl` の `CONTAINER_ENGINE` を置換し、言語設定・Worktree設定と併合する。
 
 VSCode・Zedともホストのユーザー設定・グローバル設定はエンジン選択キーを含めて変更しない。ユーザー設定への反映用ファイルは生成せず、変更手順も案内しない。
