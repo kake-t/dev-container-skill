@@ -23,7 +23,8 @@
 - `CONTAINER_ENGINE`：VSCodeの `.vscode/settings.json` 用。`podman` または `docker`。適用方法とプロジェクト側の言語設定は [editors.md](editors.md) に従う。
 
 - `NODE_BASE_IMAGE`：確認済みのNode.js具体的バージョンとDebian派生タグ。`latest`、メジャー番号のみの可変指定を使わない。
-- `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・Claude Code・Codex CLI・MulmoTerminal・Biomeの導入命令。BiomeはPythonのみ等の環境でもJSON整形用に必須。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
+- `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・Claude Code・MulmoTerminal・Biomeの導入命令。BiomeはPythonのみ等の環境でもJSON整形用に必須。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
+- `CODEX_VERSION`：ビルド時に導入するCodex CLIの固定バージョン番号。テンプレートはnodeユーザーでnpmの専用prefixに導入する。MulmoTerminalの更新画面からも同じユーザーとprefixを使う。直接CLI用のWorktreeラッパーは別のディレクトリに置き、PATHではラッパーを優先する。
 - `LANGUAGE_TOOL_INSTALL_INSTRUCTIONS`：選択した言語と固定した管理ツール・Linterの導入命令。不要なら空文字列にする。
 - `VERIFIED_TOOL_ENV_INSTRUCTIONS`：公式仕様で確認したPATHやツール保存先、待受設定のENV命令。不要なら空文字列にする。
 - プラグイン利用の指定がない16.0.0の構成では `ENV MULMOTERMINAL_SKIP_INSTALLED_PLUGINS=1` を含める。この版の `runtime-plugins.js` と `installedPluginWatcher.js` で読込・監視を止め、起動時の `/workspace/plugins` 作成を防ぐ実装を確認済み。別版では再確認する。
