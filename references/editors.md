@@ -55,7 +55,28 @@ Zedの `.zed/settings.json` では、Pythonの保存時フォーマットとRuff
 }
 ```
 
-## Windows 11＋PodmanでVS Code Serverを作成できない場合
+## PodmanでのVS Code Serverの接続検証（Windows・WSL共通）
+
+VSCodeを選択した場合は、Compose単体の起動確認に加え、Dev Containersで開いた後の実コンテナを確認する。WSL内のPodmanを使う場合は同じディストリビューション・同じ一般ユーザーで実行する。接続を試せない場合は未検証と報告する。
+
+Dev Containersが外部Volumeを `/vscode` に追加すると、Containerfileで設定した同名ディレクトリの権限はマウントで隠れる。Composeに同じ宛先を重複指定せず、共有Volumeの削除・一括chown・chmod 777やroot常用で回避しない。
+
+以下はWSLの例。コンテナ名は `podman ps` と接続ログで照合し、`dev` は実際の `remoteUser` に置き換える。
+
+```sh
+c=quoteinvoiceautomation_dev_1
+podman inspect --format '{{range .Mounts}}{{if eq .Destination "/vscode"}}{{.Type}} {{.Name}} RW={{.RW}}{{end}}{{end}}' "$c"
+podman exec -u dev "$c" sh -ec '
+  id
+  d=/vscode/vscode-server/bin/linux-x64
+  while [ ! -d "$d" ] && [ "$d" != /vscode ]; do d=$(dirname "$d"); done
+  ls -ldn "$d"
+  probe=$(mktemp -d "$d/.write-test.XXXXXXXX")
+  rmdir "$probe"
+'
+```
+
+アーキテクチャやパスはログに合わせる。検査に成功したら再接続し、対象コミットのServerインストール完了とコンテナ内ターミナルの起動を確認する。親ディレクトリの存在だけで成功と判定しない。
 
 コンテナは起動していても、Dev Containersのログに `Installing VS Code Server` と `mkdir: cannot create directory ‘/vscode/vscode-server’: Permission denied` が出ると、VS Codeから接続できない。ログに出たコンテナと、Dev Containersが使うUID・GIDで `/vscode` を確認する。以下は `quote-invoice-automation-dev-1` と `1000:1000` の事例。
 
