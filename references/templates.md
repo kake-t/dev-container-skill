@@ -74,3 +74,18 @@ Codexのnpm prefixはComposeのプロジェクト専用Named Volume `codex-cli` 
 4. SKILL.mdの必須検証を行う。テンプレートの確認のみでCompose互換性、ビルド、HTTP到達性、永続化の検証を済ませたと扱わない。
 
 構文の参照先：[Compose services](https://docs.docker.com/reference/compose-file/services/)、[Dockerfile](https://docs.docker.com/reference/dockerfile/)、[Node.js image](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)。ツールの導入方法・保存先は生成時に確認する。
+
+### Codexのパス確認
+
+Volumeのマウント後に、MulmoTerminalと同じユーザー・環境で次を実行する。
+
+```sh
+printf 'CODEX_BIN=%s\n' "${CODEX_BIN:-}"
+command -v codex
+npm prefix -g
+test -x "$CODEX_BIN" && "$CODEX_BIN" --version
+```
+
+標準テンプレートでは `CODEX_BIN` が `$(npm prefix -g)/bin/codex` を指すことを確認する。既存イメージでは `/usr/local/bin/codex` など実際のインストール先を確認し、テンプレートのパスを転記しない。PATH上のコマンドがラッパーの場合は実CLIを確認する。
+
+指定先が存在しない場合は、Composeの有効な設定とイメージの環境変数を比較する。イメージの指定が正しければ、誤った上書きを削除し、対象サービスを再作成して再確認する。Composeの環境変数だけの変更にイメージの再ビルドは不要。最後にMulmoTerminalの画面からCodexセッションを開き、操作できることを確認する。

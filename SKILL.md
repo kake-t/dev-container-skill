@@ -145,7 +145,7 @@ MulmoTerminalの公開ポートは、34567より大きくIANAがサービスに�
 1. Composeの構文が有効である。
 2. イメージをビルドできる。
 3. コンテナとMulmoTerminalが起動し、ホストからHTTP接続できる。
-4. 新規Volumeでは各CLIが起動し、実際のバージョンがビルド時の固定値と一致する。CodexはMulmoTerminalの実行ユーザーで `CODEX_BIN` が `$(npm prefix -g)/bin/codex` を指し、prefixのbin、lib/node_modules/@openai、npmキャッシュに書き込めることを確認する。更新通知では「Update now」を選択する。更新後はCodexを開き直し、同じVolumeでのコンテナ再作成後にも更新版が起動することを確認する。
+4. 新規Volumeでは各CLIが起動し、実際のバージョンがビルド時の固定値と一致する。イメージの `CODEX_BIN` をComposeで重複指定しない。起動後に [Codexのパス確認](references/templates.md#codexのパス確認) を行い、CLIと画面からの起動結果を分けて報告する。専用npm prefixを使う構成では、prefixのbin、lib/node_modules/@openai、npmキャッシュに書き込めることを確認する。更新通知では「Update now」を選択する。更新後はCodexを開き直し、同じVolumeでのコンテナ再作成後にも更新版が起動することを確認する。
 5. 全環境でBiomeのJSON整形と生成JSONの整形結果を確認する。Python選択時はRuff、JavaScript・TypeScript選択時はBiomeのlintとformatも一時的な入力で確認する。
 6. 非rootユーザーがソースと必要な永続化領域を読み書きできる。
 7. Named Volumeごとに検証用ファイルを作り、コンテナ再作成後も同じユーザーで読み取れる。検証用ファイルは確認後に削除する。
