@@ -31,7 +31,7 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 - DockerまたはPodman。PodmanはRootlessを使用し、DockerもRootlessを推奨する。
 - 使用言語。複数選択可能。PythonはuvとRuff、JavaScript・TypeScriptはpnpmとBiomeを標準とし、パッケージマネージャーの変更や他言語の指定を受け付ける。
-- バージョンは最新安定版か個別指定かを原則一括で確認する。既存プロジェクトの指定を優先する。
+- AI CLI以外のバージョンは最新安定版か個別指定かを原則一括で確認する。既存プロジェクトの指定を優先する。
 - 使用エディタ（VSCode・Zed・両方・なし）、開発サーバー用ポートの要否、手動指定ポート。
 
 ホストOSと実行場所（Windowsネイティブ・WSL内など）も確認し、エディタとコンテナエンジンをどこから使うかを明らかにする。環境の選択が未回答の間は読み取り調査までにとどめ、コンテナ・エディタ設定ファイルの生成や変更、Git初期化、イメージのビルド、コンテナの作成・起動を行わない。回答が一部のみなら残る未確定事項を確認して待つ。経過時間やツールの検出結果を使用者の選択への同意とみなさず、推奨値を示す場合も採用の回答を待つ。使用者が明示的に自動選択を委ねた項目のみ、その委任範囲で決定して進める。
@@ -59,7 +59,9 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 - [uv](https://docs.astral.sh/uv/)、[pnpm](https://pnpm.io/)、[Ruff](https://docs.astral.sh/ruff/)、[Biome](https://biomejs.dev/)
 - [VSCode Dev Containers](https://code.visualstudio.com/docs/devcontainers/containers)
 
-ベースイメージ、Node.js、選択言語のランタイム、パッケージマネージャー、Ruff・Biome、Claude Code、Codex CLI、GitHub CLI、MulmoTerminalなど導入する主要ツールの具体的なバージョンを固定する。最新版の選択でも公式配布元から具体的な番号を取得する。latestタグとバージョン未指定インストールを使用しない。プレリリースは明示指定時のみ使用する。取得できないバージョンは推測せず、必要な確認ができるまで該当設定の確定を保留する。
+Claude CodeとCodex CLIはバージョン選択の対象外とし、既存Volumeでも起動ごとにnpmのlatestを導入する。更新失敗時は起動を中止して原因を報告する。下記の固定ルールはAI CLIには適用しない。
+
+ベースイメージ、Node.js、選択言語のランタイム、パッケージマネージャー、Ruff・Biome、GitHub CLI、MulmoTerminalなど導入する主要ツールの具体的なバージョンを固定する。最新版の選択でも公式配布元から具体的な番号を取得する。latestタグとバージョン未指定インストールを使用しない。プレリリースは明示指定時のみ使用する。取得できないバージョンは推測せず、必要な確認ができるまで該当設定の確定を保留する。
 
 ## 3. ファイル生成
 
@@ -73,7 +75,7 @@ node "<skill>/scripts/preflight.mjs" ports 3000 8080
 
 | ファイル | 用途 |
 | --- | --- |
-| `.devcontainer/Containerfile` | 固定バージョンの導入、非rootユーザー、MulmoTerminalの起動 |
+| `.devcontainer/Containerfile` | ツール導入とAI CLIの起動時更新、非rootユーザー、MulmoTerminalの起動 |
 | `.devcontainer/compose.yaml` | ビルド、Bind Mount、Named Volume、ポート公開 |
 | `.devcontainer/devcontainer.json` | VSCodeまたはZedを選択した場合に、同じComposeサービスへ接続する共通設定 |
 | `.devcontainer/.dockerignore` または `.devcontainer/.containerignore` | DockerまたはPodmanのビルド対象の除外 |
@@ -145,7 +147,7 @@ MulmoTerminalの公開ポートは、34567より大きくIANAがサービスに�
 1. Composeの構文が有効である。
 2. イメージをビルドできる。
 3. コンテナとMulmoTerminalが起動し、ホストからHTTP接続できる。
-4. 新規Volumeでは各CLIが起動し、実際のバージョンがビルド時の固定値と一致する。イメージの `CODEX_BIN` をComposeで重複指定しない。起動後に [Codexのパス確認](references/templates.md#codexのパス確認) を行い、CLIと画面からの起動結果を分けて報告する。専用npm prefixを使う構成では、prefixのbin、lib/node_modules/@openai、npmキャッシュに書き込めることを確認する。更新通知では「Update now」を選択する。更新後はCodexを開き直し、同じVolumeでのコンテナ再作成後にも更新版が起動することを確認する。
+4. 各CLIの起動を確認する。両AI CLIは新規・既存Volumeで起動時の実バージョンを各パッケージの `npm view <package> dist-tags.latest --prefer-online` と照合し、他のツールは固定値と照合する。イメージの `CODEX_BIN` をComposeで重複指定しない。起動後に [Codexのパス確認](references/templates.md#codexのパス確認) を行い、CLIと画面からの起動結果を分けて報告する。専用npm prefixを使う構成では、prefixのbin、lib/node_modules/@openai、npmキャッシュに書き込めることを確認する。更新通知では「Update now」を選択する。更新後はCodexを開き直し、同じVolumeでのコンテナ再作成後にも更新版が起動することを確認する。
 5. 全環境でBiomeのJSON整形と生成JSONの整形結果を確認する。Python選択時はRuff、JavaScript・TypeScript選択時はBiomeのlintとformatも一時的な入力で確認する。
 6. 非rootユーザーがソースと必要な永続化領域を読み書きできる。
 7. Named Volumeごとに検証用ファイルを作り、コンテナ再作成後も同じユーザーで読み取れる。検証用ファイルは確認後に削除する。
@@ -162,7 +164,7 @@ VSCode＋Podmanでは、[接続検証手順](references/editors.md) に従い、
 
 会話上で以下を報告する。専用の検証レポートファイルは生成しない。
 
-- 生成・変更したファイルと固定したバージョン。
+- 生成・変更したファイル、AI CLIの実バージョンと他のツールの固定バージョン。
 - 必須検証の実施結果。未実施の必須項目があれば全体を「検証未完了」とし、項目・理由・再開の前提条件と手順を示す。失敗した項目は失敗として明記する。
 - コンテナの現在の状態、MulmoTerminalの接続URL、初回ログイン手順、停止方法。
 

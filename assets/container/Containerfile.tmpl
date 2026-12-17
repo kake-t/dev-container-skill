@@ -5,7 +5,7 @@ FROM @@NODE_BASE_IMAGE@@
 USER root
 
 # Complete RUN/COPY instructions with verified, pinned installation methods.
-# Include Git, GitHub CLI, Claude Code, MulmoTerminal and Biome.
+# Include Git, GitHub CLI, MulmoTerminal and Biome.
 # Pin Biome in every environment for JSON formatting, including Python-only projects.
 @@COMMON_TOOL_INSTALL_INSTRUCTIONS@@
 
@@ -23,12 +23,13 @@ RUN mkdir -p /workspace && chown node:node /workspace
 WORKDIR /workspace
 USER node
 
-# Codex uses npm's global installer for interactive updates.
+# Refresh both CLIs after the persistent npm prefix is mounted.
 ENV NPM_CONFIG_PREFIX=/home/node/.npm-global
 ENV PATH="${PATH}:/home/node/.npm-global/bin"
 ENV CODEX_BIN=/home/node/.npm-global/bin/codex
-ARG CODEX_VERSION=@@CODEX_VERSION@@
-RUN npm install -g "@openai/codex@${CODEX_VERSION}" && "$CODEX_BIN" --version
+ENV CLAUDE_BIN=/home/node/.npm-global/bin/claude
+RUN mkdir -p "$NPM_CONFIG_PREFIX/bin" "$NPM_CONFIG_PREFIX/lib/node_modules"
+ENTRYPOINT ["sh", "-ec", "cd /home/node && npm install -g --prefer-online @openai/codex@latest @anthropic-ai/claude-code@latest && \"$CODEX_BIN\" --version && \"$CLAUDE_BIN\" --version && cd /workspace && exec \"$@\"", "start"]
 
 # JSON exec form, including verified bind address/port arguments if needed.
 # Include "--cwd", "/workspace" to set the initial workspace.

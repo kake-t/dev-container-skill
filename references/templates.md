@@ -23,8 +23,8 @@
 - `CONTAINER_ENGINE`：VSCodeの `.vscode/settings.json` 用。`podman` または `docker`。適用方法とプロジェクト側の言語設定は [editors.md](editors.md) に従う。
 
 - `NODE_BASE_IMAGE`：確認済みのNode.js具体的バージョンとDebian派生タグ。`latest`、メジャー番号のみの可変指定を使わない。
-- `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・Claude Code・MulmoTerminal・Biomeの導入命令。BiomeはPythonのみ等の環境でもJSON整形用に必須。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
-- `CODEX_VERSION`：ビルド時に導入するCodex CLIの固定バージョン番号。テンプレートはnodeユーザーでnpmの専用prefixに導入する。MulmoTerminalの更新画面からも同じユーザーとprefixを使う。直接CLI用のWorktreeラッパーは別のディレクトリに置き、PATHではラッパーを優先する。
+- `COMMON_TOOL_INSTALL_INSTRUCTIONS`：Git、固定したGitHub CLI・MulmoTerminal・Biomeの導入命令。BiomeはPythonのみ等の環境でもJSON整形用に必須。公式の導入方法、対象CPU、依存パッケージを確認して完成したContainerfile命令を挿入する。
+- Claude CodeとCodex CLIは起動ごとにENTRYPOINTで最新版を導入する。ComposeでENTRYPOINTを上書きしない。直接CLI用のWorktreeラッパーは別のディレクトリに置き、PATHではラッパーを優先する。
 - `LANGUAGE_TOOL_INSTALL_INSTRUCTIONS`：選択した言語と固定した管理ツール・Linterの導入命令。不要なら空文字列にする。
 - `VERIFIED_TOOL_ENV_INSTRUCTIONS`：公式仕様で確認したPATHやツール保存先、待受設定のENV命令。不要なら空文字列にする。
 - プラグイン利用の指定がない16.0.0の構成では `ENV MULMOTERMINAL_SKIP_INSTALLED_PLUGINS=1` を含める。この版の `runtime-plugins.js` と `installedPluginWatcher.js` で読込・監視を止め、起動時の `/workspace/plugins` 作成を防ぐ実装を確認済み。別版では再確認する。
@@ -64,7 +64,7 @@ WSLgを使わない環境では両プレースホルダーを空行にする。W
 
 ## 生成後
 
-Codexのnpm prefixはComposeのプロジェクト専用Named Volume `codex-cli` に保存する。初回は空のVolumeにイメージ内のインストール済みCLIをコピーする標準のマウント動作を利用する。ユーザー名やprefixを変更する場合は、マウント先・npm prefix・CODEX_BINを合わせる。既存構成でホームやprefixをすでに永続化している場合は、そのVolumeを再利用する。
+両AI CLIの共通npm prefixはComposeのプロジェクト専用Named Volume `codex-cli` に保存する。新規・既存Volumeともにnodeユーザーで書き込めることを確認する。ユーザー名やprefixを変更する場合は、マウント先・npm prefix・CODEX_BINを合わせる。既存構成でホームやprefixをすでに永続化している場合は、そのVolumeを再利用する。
 
 全環境でルートのbiome.jsonを用意し、既存設定があれば保持する。同梱テンプレートはformatterと推奨リントルールを有効にし、noSecretsを警告として追加する。使用版の仕様に合わせて必要なJSONC設定等を調整する。生成したdevcontainer.json・選択エディタのsettings.json・biome.jsonを、固定Biomeの `format --write --config-path=<ルートのbiome.json> <対象...>` で整形する。対象がGit管理対象外でも実際に整形されたことを確認する。アプリ初期化、README、plugins、依存マニフェストは生成しない。
 
