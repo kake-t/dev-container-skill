@@ -6,7 +6,7 @@ services:
     build:
       context: .
       dockerfile: Containerfile
-    working_dir: /workspace
+    working_dir: /workspace/@@REPO_NAME@@
     init: true
 @@WSLG_ENVIRONMENT_BLOCK@@
     ports:
@@ -15,7 +15,7 @@ services:
 @@WSLG_SOCKET_MOUNT@@
       - type: bind
         source: ..
-        target: /workspace
+        target: /workspace/@@REPO_NAME@@
       - type: volume
         source: claude-state
         target: @@CLAUDE_STATE_DIRECTORY@@
@@ -31,9 +31,11 @@ services:
       - type: volume
         source: mulmoterminal-state
         target: @@MULMOTERMINAL_STATE_DIRECTORY@@
-      - type: volume
-        source: worktrees
-        target: /workspace/.worktree
+      - type: bind
+        source: ../../@@REPO_NAME@@.worktrees
+        target: /workspace/@@REPO_NAME@@.worktrees
+        bind:
+          create_host_path: false
       # Add separate persistence mounts if a tool also writes outside these paths.
       # Keep Claude/Codex login state in these volumes; do not mount host settings.
 
@@ -44,4 +46,3 @@ volumes:
   codex-cli:
   github-state:
   mulmoterminal-state:
-  worktrees:

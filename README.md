@@ -44,8 +44,9 @@ docker compose -f .devcontainer/compose.yaml logs dev
 
 ## セキュリティとデータの保存
 
-- プロジェクトのディレクトリはコンテナ内の `/workspace` に書き込み可能な状態でマウントされます。コンテナ内の操作はホストのファイルにも反映されるため、信頼できるプロジェクトで使ってください。
+- ホストの兄弟ディレクトリ `<repo>` と `<repo>.worktrees` はそれぞれコンテナ内の `/workspace/<repo>`  と `/workspace/<repo>.worktrees` に書き込み可能な状態でマウントされます。コンテナ内の操作はホストのファイルにも反映されるため、信頼できるプロジェクトで使ってください。
 - MulmoTerminal のホスト側ポートは `127.0.0.1` に限定します。
+- ホストとコンテナの双方で相対パスに対応する Git を使います。共有するリポジトリで `worktree.useRelativePaths=true` を有効にすると、古い Git で開けなくなる場合があります。既存の Worktree は自動移行しません。
 - CLI の認証情報はプロジェクト専用の名前付きボリュームに保存します。認証情報を Containerfile や `.env` に書き込まず、`.devcontainer/.env` は Git の管理対象から外してください。
 - `COMPOSE_PROJECT_NAME` はプロジェクトごとに固有の値を設定し、再構築時も維持してください。`docker compose down -v` は認証情報を含むボリュームも削除するため、通常の停止には使わないでください。
 

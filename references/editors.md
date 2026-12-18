@@ -97,16 +97,16 @@ podman exec -u 1000:1000 quote-invoice-automation-dev-1 chmod u+wx /vscode
 
 ## GUIからのGit Worktree作成
 
-コンテナへ接続したエディタでメインリポジトリ `/workspace` を開き、GUIから作成するWorktreeも `/workspace/.worktree/<一意な作業名>` に配置する。同じNamed Volumeを利用し、ホスト側や別コンテナへ作成しない。Worktree内から新しいWorktreeを作るときはメインリポジトリを開き直して操作し、`.worktree` を入れ子にしない。既存ブランチの二重checkoutを強制しない。
+コンテナへ接続したエディタでメインリポジトリ `/workspace/<repo>` を開き、GUIから作成するWorktreeも `/workspace/<repo>.worktrees/<一意な作業名>` に配置する。同じNamed Volumeを利用し、ホスト側や別コンテナへ作成しない。Worktree内から新しいWorktreeを作るときはメインリポジトリを開き直して操作し、`.worktree` を入れ子にしない。既存ブランチの二重checkoutを強制しない。
 
 ### Zed
 
-`.zed/settings.json` に次をマージする。`git.worktree_directory` はメインリポジトリからの相対パスであり、`/workspace` で `.worktree` を指定するとNamed Volumeのマウント先になる。言語・Biomeの設定も同じファイルへマージし、上書きしない。
+`.zed/settings.json` に次をマージする。`git.worktree_directory` はメインリポジトリからの相対パスであり、`/workspace/<repo>`  から兄弟の `../<repo>.worktrees` を指定する。@@REPO_NAME@@ は生成時に置換する。言語・Biomeの設定も同じファイルへマージし、上書きしない。
 
 ```json
 {
 	"git": {
-		"worktree_directory": ".worktree"
+		"worktree_directory": "../@@REPO_NAME@@.worktrees"
 	}
 }
 ```
@@ -117,13 +117,13 @@ podman exec -u 1000:1000 quote-invoice-automation-dev-1 chmod u+wx /vscode
 
 標準Git拡張の確認済み実装は、GUIで選んだ親フォルダをリポジトリごとに記憶する方式で、作成先を固定する公開設定はない。架空の `git.worktreePath` 等をsettings.jsonへ追加したり、VSCodeの内部ストレージを書き換えたりしない。
 
-コンテナ内の `/workspace` を開き、Source Control Repositories → 対象リポジトリの `...` → `Worktrees` → `Create Worktree` で一意な作業ブランチを指定する。保存先の親フォルダに `/workspace/.worktree` を選ぶ。既存Worktreeのフォルダやマウント先自体を1つのWorktreeとして上書きしない。以降は記憶された親フォルダが候補になるが、作成時に最終パスを確認する。この初回選択が未実施なら「保存先の初回GUI選択が必要」と報告し、自動固定済みとは説明しない。
+コンテナ内の `/workspace/<repo>` を開き、Source Control Repositories → 対象リポジトリの `...` → `Worktrees` → `Create Worktree` で一意な作業ブランチを指定する。ホストではメインの兄弟 `<repo>.worktrees`、コンテナでは保存先の親フォルダに `/workspace/<repo>.worktrees` を選ぶ。既存Worktreeのフォルダやマウント先自体を1つのWorktreeとして上書きしない。以降は記憶された親フォルダが候補になるが、作成時に最終パスを確認する。この初回選択が未実施なら「保存先の初回GUI選択が必要」と報告し、自動固定済みとは説明しない。
 
 `.vscode/settings.json` には `"git.detectWorktrees": true` をマージし、作成済みWorktreeを検出する。同梱の `vscode-workspace-settings.json.tmpl` を起点とし、言語・Biome設定と併合する。このキーは検出用であり保存先指定ではない。エージェントパネルや追加拡張独自の自動Worktree作成は標準GUIと別経路なので、同じ保存先になると未検証のまま保証しない。
 
 ### 検証
 
-選択したエディタごとに、GUIでの作成、`git worktree list --porcelain` の登録パス、`realpath` での `/workspace/.worktree` 配下の実体、コンテナ内での開き直しを確認する。Zedの設定確認やVSCodeの `git.detectWorktrees` 設定だけでGUI作成検証を完了としない。GUIを操作できない場合は未検証とし、上記の操作手順を会話で案内する。既存Worktreeは移動・削除しない。
+選択したエディタごとに、GUIでの作成、`git worktree list --porcelain` の登録パス、`realpath` での `/workspace/<repo>.worktrees` 配下の実体、コンテナ内での開き直しを確認する。Zedの設定確認やVSCodeの `git.detectWorktrees` 設定だけでGUI作成検証を完了としない。GUIを操作できない場合は未検証とし、上記の操作手順を会話で案内する。既存Worktreeは移動・削除しない。
 
 公式参照（生成時にも対象バージョンの対応を確認）：
 

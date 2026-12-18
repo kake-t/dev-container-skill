@@ -20,7 +20,7 @@ ENV HOME=/home/node
 @@PERSISTENCE_DIRECTORY_INSTRUCTIONS@@
 
 RUN mkdir -p /workspace && chown node:node /workspace
-WORKDIR /workspace
+WORKDIR /workspace/@@REPO_NAME@@
 USER node
 
 # Refresh both CLIs after the persistent npm prefix is mounted.
@@ -29,7 +29,23 @@ ENV PATH="${PATH}:/home/node/.npm-global/bin"
 ENV CODEX_BIN=/home/node/.npm-global/bin/codex
 ENV CLAUDE_BIN=/home/node/.npm-global/bin/claude
 RUN mkdir -p "$NPM_CONFIG_PREFIX/bin" "$NPM_CONFIG_PREFIX/lib/node_modules"
-ENTRYPOINT ["sh", "-ec", "cd /home/node && npm install -g --prefer-online @openai/codex@latest @anthropic-ai/claude-code@latest && \"$CODEX_BIN\" --version && \"$CLAUDE_BIN\" --version && cd /workspace && exec \"$@\"", "start"]
+ENTRYPOINT ["sh","-ec","cd /home/node; npm install -g --prefer-online @openai/codex@latest @anthropic-ai/claude-code@latest; \"$CODEX_BIN\" --version; \"$CLAUDE_BIN\" --version; \
+    cd \"/workspace/@@REPO_NAME@@\"; \
+    git worktree add -h 2>&1 | grep -q relative-paths || { echo \"Git lacks relative worktree support\" >&2; \
+    exit 1; \
+    }; \
+    test -w \"$PWD.worktrees\"; \
+    git config --local worktree.useRelativePaths true; \
+    mt=\"$HOME/.mulmoterminal/worktrees\"; \
+    mkdir -p \"$mt\"; \
+    link=\"$mt/${PWD##*/}-$(printf %s \"$PWD\" | sha1sum | cut -c1-8)\"; \
+    if test -L \"$link\"; \
+    then test \"$(realpath \"$link\")\" = \"$PWD.worktrees\" || { echo \"Conflicting link: $link\" >&2; \
+    exit 1; \
+    }; \
+    else ln -sT \"$PWD.worktrees\" \"$link\"; \
+    fi; \
+    exec \"$@\"","start"]
 
 # JSON exec form, including verified bind address/port arguments if needed.
 # Include "--cwd", "/workspace" to set the initial workspace.

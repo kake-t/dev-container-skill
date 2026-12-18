@@ -96,7 +96,7 @@ VSCodeでPodmanを選択した場合は、プロジェクトの `.vscode/setting
 
 VSCodeまたはZedを選択した場合は [references/editors.md](references/editors.md) に従い、共通のdevcontainer.json、選択したエディタのsettings.jsonを構成する。Zedも同じComposeサービスに接続する。エディタなしの場合はエディタ用ファイルを生成しない。ホストのユーザー設定・グローバル設定はエンジン選択キーを含めて変更しない。反映用ファイルや変更手順も生成・案内しない。
 
-エディタのGUIから作成するGit Worktreeも、コンテナ内の `/workspace/.worktree/<一意な作業名>` に揃える。Zedはプロジェクト設定の `git.worktree_directory: ".worktree"`、VSCode標準GUIは初回の親フォルダ選択とその記憶を利用する。GUI作成はメインリポジトリから行い、入れ子を避ける。VSCodeに未対応の保存先設定キーを生成せず、初回選択と実際のGUI検証が未実施ならその旨を報告する。詳細は同資料の「GUIからのGit Worktree作成」に従う。
+エディタのGUIから作成するGit Worktreeも、コンテナ内の `/workspace/<repo>.worktrees/<一意な作業名>` に揃える。Zedはプロジェクト設定の `git.worktree_directory: "../@@REPO_NAME@@.worktrees"`、VSCode標準GUIは初回の親フォルダ選択とその記憶を利用する。GUI作成はメインリポジトリから行い、入れ子を避ける。VSCodeに未対応の保存先設定キーを生成せず、初回選択と実際のGUI検証が未実施ならその旨を報告する。詳細は同資料の「GUIからのGit Worktree作成」に従う。
 
 Python選択時にRuffの既存設定がなければ、`assets/container/ruff.toml.tmpl` を起点にルートの `ruff.toml` を生成する。既存のRuff設定は保持する。Biomeの設定はルートのbiome.jsonに置く。選択したツールのバージョンに適合する設定を生成する。
 
@@ -110,19 +110,21 @@ VSCode連携を選択した場合は `.devcontainer/devcontainer.json` を生成
 
 ### 永続化とWorktree
 
-MulmoTerminalの画面からWorktreeを作成・選択でき、作成先の実体が `/workspace/.worktree` のNamed Volumeになるよう構成する。MulmoTerminalには確認済みの `CODEX_BIN`・`CLAUDE_BIN` で実CLIを指定し、アプリが選んだWorktreeを直接開く。CLIラッパーによる別Worktreeの追加作成を避ける。具体的な管理パスの接続と検証は [references/worktrees.md](references/worktrees.md) に従う。
+生成前に [references/worktrees.md](references/worktrees.md) の事前確認を行う。<repo> はホストのメインディレクトリ名。メインと兄弟の <repo>.worktrees を個別にBind Mountし、双方のGitで相対パスを使う。
 
-MulmoTerminalの起動コマンドに `--cwd /workspace` を指定し、画面を開いたときのワークスペースを `/workspace` にする。16.0.0ではデフォルトcwdでWorktree欄が非表示になるため、画面での検証結果にこの制約を記載する。
+MulmoTerminalの画面からWorktreeを作成・選択でき、作成先の実体が `/workspace/<repo>.worktrees` のBind Mountになるよう構成する。MulmoTerminalには確認済みの `CODEX_BIN`・`CLAUDE_BIN` で実CLIを指定し、アプリが選んだWorktreeを直接開く。CLIラッパーによる別Worktreeの追加作成を避ける。具体的な管理パスの接続と検証は [references/worktrees.md](references/worktrees.md) に従う。
 
-Claude Code、Codex CLI、GitHub CLI、MulmoTerminalの認証情報・設定・履歴、およびGit Worktreeを、公式仕様で確認した保存先にプロジェクト専用のNamed Volumeで永続化する。他プロジェクト・コンテナとVolumeを共有しない。再作成後も同じVolumeを利用できる識別子にする。
+MulmoTerminal 16.0.0は `--cwd /workspace` で起動し、画面で `/workspace/<repo>` を選んでWorktree欄を表示する。
+
+Claude Code、Codex CLI、GitHub CLI、MulmoTerminalの認証情報・設定・履歴を、公式仕様で確認した保存先にプロジェクト専用のNamed Volumeで永続化する。他プロジェクト・コンテナとVolumeを共有しない。再作成後も同じVolumeを利用できる識別子にする。
 
 初回ログインはコンテナ内でユーザー自身が行う。Claude Code・Codexのログイン情報を含むすべての認証保存先を専用Named Volumeに保持し、通常の停止・再起動・再ビルド・コンテナ再作成で再ログインが不要な構成にする。認証の失効やサービス側で再認証が必要な場合は除く。ホストの認証情報を取得・コピーせず、Containerfile、.env、共有ファイルやイメージへ埋め込まない。
 
 ホストのClaude Code・Codexの設定、指示ファイル、スキル、認証情報はコンテナに共有・コピーしない。コンテナ内で独立した設定を利用する。
 
-Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Worktreeを自動作成し、その中で作業する構成を生成する。MulmoTerminal経由でもCLIの直接利用でも、配置先をメインプロジェクト直下の `.worktree/<一意な作業名>`（標準では `/workspace/.worktree/<作業名>`）に統一する。すでにWorktree内で起動した場合は再利用し、入れ子の `.worktree` を作らない。作業ごとに専用ブランチを使用し、既存ブランチの二重checkoutや `--force` による強制利用をしない。
+Claude Code・Codex CLIで実装作業を始める際は、作業専用のGit Worktreeを自動作成し、その中で作業する構成を生成する。MulmoTerminal経由でもCLIの直接利用でも、配置先を兄弟の `../<repo>.worktrees/<一意な作業名>`（コンテナでは `/workspace/<repo>.worktrees/<作業名>`）に統一する。すでにWorktree内で起動した場合は再利用し、入れ子のWorktree を作らない。作業ごとに専用ブランチを使用し、既存ブランチの二重checkoutや `--force` による強制利用をしない。
 
-構成生成時に [references/worktrees.md](references/worktrees.md) を読み、Git除外、Named VolumeとGitメタデータの整合、エージェント向け指示、選択バージョンで利用できる自動作成の仕組みを構成・検証する。指示ファイルを置くだけで自動作成を保証したとは扱わない。依存パッケージはWorktreeごとに管理する。削除・マージはユーザーの指示なしに行わない。
+構成生成時に [references/worktrees.md](references/worktrees.md) を読み、Bind MountとGitメタデータの整合、エージェント向け指示、選択バージョンで利用できる自動作成の仕組みを構成・検証する。指示ファイルを置くだけで自動作成を保証したとは扱わない。依存パッケージはWorktreeごとに管理する。削除・マージはユーザーの指示なしに行わない。
 
 ### ポートと権限
 

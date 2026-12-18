@@ -59,7 +59,9 @@ async function inspect(project, engine) {
   await walk(root, 0);
   let gitMarker = false;
   try { await access(path.join(root, '.git')); gitMarker = true; } catch {}
-  const result = { root, empty: entries.length === 0, gitMarker, files, truncated, warnings };
+  const repoName = path.basename(root);
+  const worktreeParent = path.join(path.dirname(root), repoName + '.worktrees');
+  const result = { root, repoName, worktreeParent, empty: entries.length === 0, gitMarker, files, truncated, warnings };
   if (engine) result.engine = {
     name: engine, cli: probe(engine, ['--version']),
     compose: probe(engine, ['compose', 'version']), daemon: probe(engine, ['info']),

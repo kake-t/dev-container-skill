@@ -28,13 +28,13 @@
 - `LANGUAGE_TOOL_INSTALL_INSTRUCTIONS`：選択した言語と固定した管理ツール・Linterの導入命令。不要なら空文字列にする。
 - `VERIFIED_TOOL_ENV_INSTRUCTIONS`：公式仕様で確認したPATHやツール保存先、待受設定のENV命令。不要なら空文字列にする。
 - プラグイン利用の指定がない16.0.0の構成では `ENV MULMOTERMINAL_SKIP_INSTALLED_PLUGINS=1` を含める。この版の `runtime-plugins.js` と `installedPluginWatcher.js` で読込・監視を止め、起動時の `/workspace/plugins` 作成を防ぐ実装を確認済み。別版では再確認する。
-- MulmoTerminal用の `CODEX_BIN`・`CLAUDE_BIN` は実CLIの確認済み絶対パスを指定する。直接CLI用のWorktreeラッパーを指さない。管理ルートとNamed Volumeの接続は [worktrees.md](worktrees.md) に従い、生成後に作成・一覧・起動を検証する。
+- MulmoTerminal用の `CODEX_BIN`・`CLAUDE_BIN` は実CLIの確認済み絶対パスを指定する。直接CLI用のWorktreeラッパーを指さない。管理ルートと兄弟Bind Mountの接続は [worktrees.md](worktrees.md) に従い、生成後に作成・一覧・起動を検証する。
 - `PERSISTENCE_DIRECTORY_INSTRUCTIONS`：各マウント先をビルド時に作り `node` 所有にする命令。保存先が別ディレクトリ・単独ファイルにも分かれるツールは、その永続化も構成に加える。ホーム全体をVolumeにすると導入済みツールを隠すため、安易にまとめない。
 - `MULMOTERMINAL_COMMAND_JSON`：確認済みの起動コマンドをJSON配列で挿入する。ホストから到達できるコンテナ内待受を設定する。
 - `MULMOTERMINAL_COMMAND_JSON` の起動引数に `"--cwd", "/workspace"` を含める。[worktrees.md](worktrees.md) の画面表示条件と検証に従う。
 - `MULMOTERMINAL_CONTAINER_PORT`：SKILL.mdの「ポートと権限」に従って選んだ、起動設定と一致する待受ポート。
 - `CLAUDE_STATE_DIRECTORY`、`CODEX_STATE_DIRECTORY`、`GITHUB_STATE_DIRECTORY`、`MULMOTERMINAL_STATE_DIRECTORY`：選択バージョンで確認したコンテナ内の絶対ディレクトリ。Claude Code・Codexのログイン情報が別ファイルに保存される場合も専用Named Volumeで保持し、再作成後も利用できるようにする。ホストの設定・スキル・認証情報は共有しない。上書き関係のあるマウントを避ける。
-- Worktreeのマウント先は `/workspace/.worktree` に固定する。[worktrees.md](worktrees.md) に従い、各CLIとMulmoTerminalの配置設定、Git除外、メタデータの整合、自動作成を構成する。
+- `@@REPO_NAME@@` に inspect の repoName を全テンプレートで展開する。Composeの変数にはしない。ホストの worktreeParent を事前に作成し、Composeの相対パスは .devcontainer 基準とする。Gitは相対パス対応版を導入する。マウント、起動時のリンクと相対パス設定は [worktrees.md](worktrees.md) に従う。
 - `.env` の `COMPOSE_PROJECT_NAME`：他プロジェクトと重複しない安定したCompose名。既存の値を維持する。`MULMOTERMINAL_HOST_PORT`：SKILL.mdの「ポートと権限」に従って確認した公開ポート。これらの確定値は `.env` のみに設定し、`.env.example` は追加キーも含めてすべて `KEY=` の空欄にする。サンプル値やプレースホルダーも入れない。
 
 `@@名前@@` は生成時の置換箇所、`${名前:?...}` は残すComposeの実行時変数。既存.envはテンプレートで置き換えない。シェル・YAML・JSONごとの引用規則を守り、秘密値は挿入しない。
@@ -60,7 +60,7 @@ WindowsでWSLgを使う場合は、エンジンがbind mountの接続元とし�
 
 WSLgを使わない環境では両プレースホルダーを空行にする。WSLgを使う予定でソケットを確認できない場合は、フォルダ選択の接続が未構成であることを報告する。
 
-ビルド・起動後、MulmoTerminalのフォルダ選択ボタンで `/workspace` を選び、画面に選択結果が反映されることを確認する。ブラウザを操作できない場合は、コンテナ内でサービスと同じユーザー・環境の `zenity --file-selection --directory --timeout=3` を実行する。ダイアログが表示されてタイムアウトした場合（終了コード5）は、表示を確認できたことと、ボタンからの選択確定が未検証であることを報告する。
+ビルド・起動後、MulmoTerminalのフォルダ選択ボタンで `/workspace/<repo>` を選び、画面に選択結果が反映されることを確認する。ブラウザを操作できない場合は、コンテナ内でサービスと同じユーザー・環境の `zenity --file-selection --directory --timeout=3` を実行する。ダイアログが表示されてタイムアウトした場合（終了コード5）は、表示を確認できたことと、ボタンからの選択確定が未検証であることを報告する。
 
 ## 生成後
 
